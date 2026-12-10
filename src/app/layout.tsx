@@ -15,7 +15,18 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+function getSafeBaseUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
+  if (!raw) return "http://localhost:3000";
+  const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(withProto).origin;
+  } catch {
+    return "http://localhost:3000";
+  }
+}
+
+const baseUrl = getSafeBaseUrl();
 
 export const metadata: Metadata = {
   title: {
