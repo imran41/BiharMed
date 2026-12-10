@@ -1,0 +1,340 @@
+"use client";
+
+import { useState, Suspense } from "react";
+import { signIn } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { Building2, User, CheckCircle2, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { signInWithGoogleFirebase } from "@/lib/firebase-client";
+
+function RegisterForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const initialRole =
+    searchParams.get("role") === "BUSINESS_OWNER" ? "BUSINESS_OWNER" : "CUSTOMER";
+
+  const [role, setRole] = useState<"CUSTOMER" | "BUSINESS_OWNER">(initialRole);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [companyName, setCompanyName] = useState("");
+  const [medicalRegNo, setMedicalRegNo] = useState("");
+  const [consent, setConsent] = useState(false);
+
+  const [step, setStep] = useState<"FORM" | "OTP">("FORM");
+  const [otp, setOtp] = useState("");
+  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleRegister(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!consent) {
+      setError("Please accept the privacy & terms consent.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          phone: phone || undefined,
+          password,
+          role,
+          companyName: role === "BUSINESS_OWNER" ? companyName : undefined,
+          medicalRegNo: role === "BUSINESS_OWNER" ? medicalRegNo : undefined,
+          consentAccepted: consent,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Registration failed");
+      } else {
+        if (data.devOtp) setDevOtp(data.devOtp);
+        setStep("OTP");
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "OTP verification failed");
+      } else {
+        router.push("/login");
+      }
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center px-4 py-12">
+      <div className="w-full max-w-lg space-y-6">
+        <div className="text-center">
+          <img
+            src="/biharmed-icon.png"
+            alt="BiharMed"
+            className="mx-auto h-16 w-16 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm object-contain"
+          />
+          <h1 className="mt-4 text-2xl font-bold text-[#28328C]">
+            {step === "FORM" ? "Create your BiharMed Account" : "Verify OTP"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {step === "FORM"
+              ? "Join as a Patient or Doctor."
+              : `Enter the 6-digit verification code sent to ${email}`}
+          </p>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {step === "FORM" ? "Registration Details" : "OTP Verification"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {step === "FORM" ? (
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setRole("CUSTOMER")}
+                    className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm font-medium cursor-pointer transition-colors ${
+                      role === "CUSTOMER"
+                        ? "border-blue-700 bg-blue-50 text-blue-800"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <User className="h-4 w-4" />
+                    Patient
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRole("BUSINESS_OWNER")}
+                    className={`flex items-center justify-center gap-2 rounded-lg border p-3 text-sm font-medium cursor-pointer transition-colors ${
+                      role === "BUSINESS_OWNER"
+                        ? "border-teal-700 bg-teal-50 text-teal-800"
+                        : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    <Building2 className="h-4 w-4" />
+                    Doctor
+                  </button>
+                </div>
+
+                {error && (
+                  <div className="flex items-center gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700">
+                      Full Name *
+                    </label>
+                    <Input
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Dr. / Mr. / Ms."
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-slate-700">
+                      Phone Number
+                    </label>
+                    <Input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+9198XXXXXXXX"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Email Address *
+                  </label>
+                  <Input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">
+                    Password (min 6 chars) *
+                  </label>
+                  <Input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                  />
+                </div>
+
+                {role === "BUSINESS_OWNER" && (
+                  <div className="grid grid-cols-1 gap-4 rounded-lg border border-teal-200 bg-teal-50/50 p-3 sm:grid-cols-2">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-teal-900">
+                        Clinic / Hospital / Company Name
+                      </label>
+                      <Input
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="e.g. City Care Clinic"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-teal-900">
+                        Medical Reg. / License No.
+                      </label>
+                      <Input
+                        value={medicalRegNo}
+                        onChange={(e) => setMedicalRegNo(e.target.value)}
+                        placeholder="e.g. WBMC-12345"
+                      />
+                    </div>
+                  </div>
+                )}
+
+                <label className="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => setConsent(e.target.checked)}
+                    className="mt-0.5 rounded border-slate-300"
+                  />
+                  <span>
+                    I consent to BiharMed storing my account details and contacting me regarding my enquiries or listings in accordance with the{" "}
+                    <Link href="/privacy" className="font-semibold text-blue-700 underline">
+                      Privacy Policy
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/terms" className="font-semibold text-blue-700 underline">
+                      Terms &amp; Conditions
+                    </Link>
+                    .
+                  </span>
+                </label>
+
+                <Button type="submit" variant={role === "BUSINESS_OWNER" ? "teal" : "default"} className="w-full" disabled={loading}>
+                  {loading ? "Creating account..." : "Register & Send OTP"}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={async () => {
+                    setError("");
+                    setLoading(true);
+                    try {
+                      const firebaseIdToken = await signInWithGoogleFirebase();
+                      const res = await signIn("credentials", {
+                        firebaseIdToken,
+                        requestedRole: role,
+                        redirect: false,
+                      });
+                      if (res?.error) setError("Firebase sign-up failed.");
+                      else {
+                        router.push(role === "BUSINESS_OWNER" ? "/dashboard" : "/");
+                        router.refresh();
+                      }
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Firebase Google sign-up failed.");
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                >
+                  Continue with Google as {role === "BUSINESS_OWNER" ? "Doctor" : "Patient"}
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                {devOtp && (
+                  <div className="flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-800">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>
+                      Dev Mode OTP: <strong className="font-mono text-base">{devOtp}</strong>
+                    </span>
+                  </div>
+                )}
+                {error && (
+                  <div className="flex items-center gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">
+                    6-Digit OTP
+                  </label>
+                  <Input
+                    required
+                    maxLength={6}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="123456"
+                    className="text-center font-mono text-lg tracking-widest"
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? "Verifying..." : "Verify & Continue to Login"}
+                </Button>
+              </form>
+            )}
+
+            <div className="mt-4 text-center text-sm text-slate-600">
+              Already have an account?{" "}
+              <Link href="/login" className="font-semibold text-blue-700 hover:underline">
+                Sign in
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="p-12 text-center text-sm text-slate-500">Loading...</div>}>
+      <RegisterForm />
+    </Suspense>
+  );
+}

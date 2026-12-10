@@ -1,0 +1,163 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireRole } from "@/lib/auth";
+import { sanitizeText } from "@/lib/security";
+import { parseGoogleMapsCoords } from "@/lib/utils";
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const authCheck = await requireRole(["BUSINESS_OWNER", "ADMIN"]);
+  if (authCheck.error || !authCheck.session) {
+    return NextResponse.json({ error: authCheck.error }, { status: authCheck.status });
+  }
+
+  const { id } = await params;
+  const business = await prisma.business.findUnique({
+    where: { id },
+    include: { owner: true },
+  });
+
+  if (!business) {
+    return NextResponse.json({ error: "Business not found" }, { status: 404 });
+  }
+
+  if (
+    authCheck.session.user.role !== "ADMIN" &&
+    business.owner.userId !== authCheck.session.user.id
+  ) {
+    return NextResponse.json({ error: "Forbidden: You do not own this listing" }, { status: 403 });
+  }
+
+  const body = await req.json();
+
+  if (body.action === "ADD_SERVICE") {
+    const service = await prisma.businessService.create({
+      data: {
+        businessId: id,
+        name: sanitizeText(body.name),
+        description: body.description ? sanitizeText(body.description) : null,
+        priceMin: body.priceMin ? Number(body.priceMin) : null,
+        priceMax: body.priceMax ? Number(body.priceMax) : null,
+      },
+    });
+    return NextResponse.json({ service }, { status: 201 });
+  }
+
+  if (body.action === "ADD_DOCTOR") {
+    const doctor = await prisma.doctor.create({
+      data: {
+        businessId: id,
+        name: sanitizeText(body.name),
+        specialization: sanitizeText(body.specialization),
+        qualification: sanitizeText(body.qualification),
+        experienceYears: Number(body.experienceYears || 0),
+        registrationNumber: body.registrationNumber ? sanitizeText(body.registrationNumber) : null,
+        consultationFee: body.consultationFee ? Number(body.consultationFee) : null,
+      },
+    });
+    return NextResponse.json({ doctor }, { status: 201 });
+  }
+
+  if (body.action === "ADD_BRANCH") {
+    const branch = await prisma.businessBranch.create({
+      data: {
+        businessId: id,
+        locationId: body.locationId,
+        branchName: sanitizeText(body.branchName),
+        phone: sanitizeText(body.phone),
+        address: sanitizeText(body.address),
+      },
+    });
+    return NextResponse.json({ branch }, { status: 201 });
+  }
+
+  if (body.action === "ADD_IMAGE") {
+    const image = await prisma.businessImage.create({
+      data: {
+        businessId: id,
+        url: String(body.url),
+        caption: body.caption ? sanitizeText(body.caption) : null,
+      },
+    });
+    return NextResponse.json({ image }, { status: 201 });
+  }
+
+  if (body.action === "SUBMIT_VERIFICATION") {
+    const vr = await prisma.verificationRequest.create({
+      data: {
+        businessId: id,
+        submittedById: authCheck.session.user.id,
+        documentType: sanitizeText(body.documentType),
+        documentNumber: sanitizeText(body.documentNumber),
+        documentUrl: body.documentUrl || null,
+        notes: body.notes ? sanitizeText(body.notes) : null,
+      },
+    });
+    return NextResponse.json({ verificationRequest: vr }, { status: 201 });
+  }
+
+  if (body.action === "UPDATE_HOURS" && Array.isArray(body.hours)) {
+    for (const h of body.hours) {
+      await prisma.businessHour.upsert({
+        where: { businessId_dayOfWeek: { businessId: id, dayOfWeek: Number(h.dayOfWeek) } },
+        update: {
+          openTime: String(h.openTime),
+          closeTime: String(h.closeTime),
+          shift2OpenTime: h.shift2OpenTime ? String(h.shift2OpenTime) : null,
+          shift2CloseTime: h.shift2CloseTime ? String(h.shift2CloseTime) : null,
+          isClosed: Boolean(h.isClosed),
+        },
+        create: {
+          businessId: id,
+          dayOfWeek: Number(h.dayOfWeek),
+          openTime: String(h.openTime),
+          closeTime: String(h.closeTime),
+          shift2OpenTime: h.shift2OpenTime ? String(h.shift2OpenTime) : null,
+          shift2CloseTime: h.shift2CloseTime ? String(h.shift2CloseTime) : null,
+          isClosed: Boolean(h.isClosed),
+        },
+      });
+    }
+    return NextResponse.json({ updated: true });
+  }
+
+  if (body.action === "UPDATE_BLOCKED_DATES" && Array.isArray(body.blockedDates)) {
+    const cleanDates = body.blockedDates
+      .map(String)
+      .filter((d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+    const updated = await prisma.business.update({
+      where: { id },
+      data: { blockedDates: cleanDates },
+    });
+    return NextResponse.json({ blockedDates: updated.blockedDates });
+  }
+
+  const parsedCoords = parseGoogleMapsCoords(body.googleMapsUrl);
+  const nextLat = body.latitude !== undefined ? Number(body.latitude) : parsedCoords?.latitude;
+  const nextLng = body.longitude !== undefined ? Number(body.longitude) : parsedCoords?.longitude;
+
+  // Standard profile fields update
+  const updated = await prisma.business.update({
+    where: { id },
+    data: {
+      ...(body.description ? { description: sanitizeText(body.description) } : {}),
+      ...(body.addressLine1 ? { addressLine1: sanitizeText(body.addressLine1) } : {}),
+      ...(nextLat !== undefined ? { latitude: nextLat } : {}),
+      ...(nextLng !== undefined ? { longitude: nextLng } : {}),
+      ...(body.phone ? { phone: sanitizeText(body.phone) } : {}),
+      ...(body.whatsappNumber !== undefined
+        ? { whatsappNumber: body.whatsappNumber ? sanitizeText(body.whatsappNumber) : null }
+        : {}),
+      ...(body.consultationFeeMin !== undefined
+        ? { consultationFeeMin: Number(body.consultationFeeMin) }
+        : {}),
+      ...(body.consultationFeeMax !== undefined
+        ? { consultationFeeMax: Number(body.consultationFeeMax) }
+        : {}),
+    },
+  });
+
+  return NextResponse.json({ business: updated });
+}

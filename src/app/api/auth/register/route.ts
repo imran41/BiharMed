@@ -1,0 +1,108 @@
+import { NextResponse } from "next/server";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp, logAudit, sanitizeText } from "@/lib/security";
+import { UserRole } from "@prisma/client";
+
+const registerSchema = z.object({
+  name: z.string().min(2).max(100),
+  email: z.string().email(),
+  phone: z.string().min(10).max(15).optional(),
+  password: z.string().min(6).max(100),
+  role: z.enum(["CUSTOMER", "BUSINESS_OWNER"]).default("CUSTOMER"),
+  companyName: z.string().max(150).optional(),
+  medicalRegNo: z.string().max(80).optional(),
+  consentAccepted: z.literal(true, {
+    message: "You must accept the privacy & terms consent.",
+  }),
+});
+
+export async function POST(req: Request) {
+  const ip = getClientIp(req);
+  const rl = checkRateLimit(`register:${ip}`, 10, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
+  try {
+    const body = await req.json();
+    const parsed = registerSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || "Invalid input" },
+        { status: 400 }
+      );
+    }
+
+    const email = parsed.data.email.toLowerCase().trim();
+    const phone = parsed.data.phone?.trim() || null;
+
+    const existing = await prisma.user.findFirst({
+      where: {
+        OR: [{ email }, ...(phone ? [{ phone }] : [])],
+      },
+    });
+    if (existing) {
+      return NextResponse.json(
+        { error: "An account with this email or phone already exists." },
+        { status: 409 }
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+    const otpCode = String(crypto.randomInt(100000, 999999));
+    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    const user = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          name: sanitizeText(parsed.data.name),
+          email,
+          phone,
+          passwordHash,
+          role: parsed.data.role as UserRole,
+          otpCode,
+          otpExpiresAt,
+          consentAcceptedAt: new Date(),
+        },
+      });
+
+      if (parsed.data.role === "BUSINESS_OWNER") {
+        await tx.businessOwner.create({
+          data: {
+            userId: created.id,
+            companyName: parsed.data.companyName ? sanitizeText(parsed.data.companyName) : null,
+            medicalRegNo: parsed.data.medicalRegNo ? sanitizeText(parsed.data.medicalRegNo) : null,
+          },
+        });
+      }
+
+      return created;
+    });
+
+    await logAudit({
+      actorId: user.id,
+      action: "USER_REGISTERED",
+      entityType: "USER",
+      entityId: user.id,
+      details: { role: user.role },
+      ipAddress: ip,
+    });
+
+    return NextResponse.json(
+      {
+        message: "Registration successful. Please verify your OTP.",
+        userId: user.id,
+        email: user.email,
+        // Returned only in non-production for dev testing without SMS/SMTP gateway
+        ...(process.env.NODE_ENV !== "production" ? { devOtp: otpCode } : {}),
+      },
+      { status: 201 }
+    );
+  } catch (err) {
+    console.error("Registration error:", err);
+    return NextResponse.json({ error: "Registration failed" }, { status: 500 });
+  }
+}

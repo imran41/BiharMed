@@ -1,0 +1,69 @@
+import Link from "next/link";
+
+export function Footer() {
+  return (
+    <footer className="border-t border-[#1F2770] bg-[#28328C] text-slate-200">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
+          <div>
+            <Link href="/" className="inline-block rounded-xl bg-white px-3 py-2 shadow-sm">
+              <img
+                src="/biharmed-logo.png"
+                alt="BiharMed"
+                className="h-11 w-auto object-contain"
+              />
+            </Link>
+            <p className="mt-3 text-sm text-blue-100/80">
+              India&apos;s local healthcare business discovery directory. Find verified doctors, clinics, hospitals, diagnostic centres, and pharmacies near you.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+              Popular Categories
+            </h4>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li><Link href="/search?category=general-physicians" className="hover:text-teal-400">General Physicians</Link></li>
+              <li><Link href="/search?category=cardiologists" className="hover:text-teal-400">Cardiologists</Link></li>
+              <li><Link href="/search?category=dermatologists" className="hover:text-teal-400">Dermatologists</Link></li>
+              <li><Link href="/search?category=hospitals" className="hover:text-teal-400">Hospitals</Link></li>
+              <li><Link href="/search?category=diagnostic-centres" className="hover:text-teal-400">Diagnostic Centres</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+              Top City Pages
+            </h4>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li><Link href="/doctors/dermatologist-in-kolkata" className="hover:text-teal-400">Dermatologists in Kolkata</Link></li>
+              <li><Link href="/hospital-in-patna" className="hover:text-teal-400">Hospitals in Patna</Link></li>
+              <li><Link href="/diagnostic-centres-in-delhi" className="hover:text-teal-400">Diagnostic Centres in Delhi</Link></li>
+              <li><Link href="/search?city=Mumbai" className="hover:text-teal-400">Healthcare in Mumbai</Link></li>
+              <li><Link href="/search?city=Bengaluru" className="hover:text-teal-400">Healthcare in Bengaluru</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+              For Businesses &amp; Trust
+            </h4>
+            <ul className="mt-3 space-y-2 text-sm">
+              <li><Link href="/register?role=BUSINESS_OWNER" className="hover:text-teal-400">Register Healthcare Listing</Link></li>
+              <li><Link href="/dashboard" className="hover:text-teal-400">Business Owner Dashboard</Link></li>
+              <li><Link href="/login" className="hover:text-teal-400">Sign In</Link></li>
+              <li><Link href="/terms" className="hover:text-teal-400">Terms &amp; Conditions</Link></li>
+              <li><Link href="/privacy" className="hover:text-teal-400">Privacy Policy</Link></li>
+              <li><Link href="/sitemap.xml" className="hover:text-teal-400">XML Sitemap</Link></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-100/70">
+          <p>© {new Date().getFullYear()} BiharMed Healthcare Directory. Demo listings are clearly labeled.</p>
+          <p>Medical rankings are never sold; sponsored placements are always clearly labeled.</p>
+        </div>
+      </div>
+    </footer>
+  );
+}
