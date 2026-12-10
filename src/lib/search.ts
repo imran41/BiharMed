@@ -131,6 +131,63 @@ export async function searchBusinesses(filters: SearchFilters) {
     where.AND = andConditions;
   }
 
+  const orderBy: Prisma.BusinessOrderByWithRelationInput[] =
+    filters.sort === "rating"
+      ? [{ averageRating: "desc" }, { totalReviews: "desc" }]
+      : filters.sort === "fee_asc"
+      ? [{ consultationFeeMin: "asc" }]
+      : filters.sort === "recent"
+      ? [{ createdAt: "desc" }]
+      : [{ isSponsored: "desc" }, { isFeatured: "desc" }, { averageRating: "desc" }];
+
+  const needsInMemoryFilter = Boolean(
+    filters.openNow ||
+      (filters.maxDistanceKm && filters.lat !== undefined && filters.lng !== undefined) ||
+      (filters.sort === "distance" && filters.lat !== undefined && filters.lng !== undefined)
+  );
+
+  if (!needsInMemoryFilter) {
+    const [total, pageRows] = await Promise.all([
+      prisma.business.count({ where }),
+      prisma.business.findMany({
+        where,
+        include: {
+          category: true,
+          location: true,
+          hours: true,
+          doctors: { take: 3 },
+          services: { take: 3 },
+          images: { orderBy: { sortOrder: "asc" }, take: 3 },
+        },
+        orderBy,
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    const items = pageRows.map((b) => {
+      const openStatus = isBusinessOpenNow(b.hours);
+      const targetLat = b.latitude ?? b.location.latitude;
+      const targetLng = b.longitude ?? b.location.longitude;
+      const distanceKm =
+        filters.lat !== undefined &&
+        filters.lng !== undefined &&
+        targetLat !== null &&
+        targetLng !== null
+          ? calculateDistanceKm(filters.lat, filters.lng, targetLat, targetLng)
+          : null;
+      return { ...b, openStatus, distanceKm };
+    });
+
+    return {
+      items,
+      total,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    };
+  }
+
   const allMatches = await prisma.business.findMany({
     where,
     include: {
@@ -141,14 +198,7 @@ export async function searchBusinesses(filters: SearchFilters) {
       services: { take: 3 },
       images: { orderBy: { sortOrder: "asc" }, take: 3 },
     },
-    orderBy:
-      filters.sort === "rating"
-        ? [{ averageRating: "desc" }, { totalReviews: "desc" }]
-        : filters.sort === "fee_asc"
-        ? [{ consultationFeeMin: "asc" }]
-        : filters.sort === "recent"
-        ? [{ createdAt: "desc" }]
-        : [{ isSponsored: "desc" }, { isFeatured: "desc" }, { averageRating: "desc" }],
+    orderBy,
   });
 
   // Compute live Open Now + optional distance (fall back to location coordinates if business lat/lng is null)

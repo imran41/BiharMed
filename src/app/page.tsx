@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { getActiveCategories, getPopularCities } from "@/lib/cached-queries";
 import { isBusinessOpenNow } from "@/lib/utils";
 import { SearchBar } from "@/components/directory/search-bar";
 import { ListingCard } from "@/components/directory/listing-card";
@@ -55,10 +56,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 export default async function HomePage() {
   const [categories, featuredBusinesses, topRatedBusinesses, recentBusinesses, popularCities] =
     await Promise.all([
-      prisma.businessCategory.findMany({
-        where: { isActive: true },
-        orderBy: [{ displayOrder: "asc" }],
-      }),
+      getActiveCategories(),
       prisma.business.findMany({
         where: { status: "APPROVED", deletedAt: null, OR: [{ isSponsored: true }, { isFeatured: true }] },
         include: { category: true, location: true, hours: true },
@@ -77,12 +75,7 @@ export default async function HomePage() {
         orderBy: [{ createdAt: "desc" }],
         take: 3,
       }),
-      prisma.location.findMany({
-        where: { isPopular: true },
-        select: { city: true, state: true },
-        distinct: ["city"],
-        take: 6,
-      }),
+      getPopularCities(),
     ]);
 
   const enrich = (list: typeof featuredBusinesses) =>

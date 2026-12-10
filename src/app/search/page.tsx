@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
 import { searchBusinesses } from "@/lib/search";
+import { getActiveCategories, getDirectoryCities } from "@/lib/cached-queries";
 import { SearchBar } from "@/components/directory/search-bar";
 import { ListingCard } from "@/components/directory/listing-card";
 import { SearchFiltersSidebar } from "@/components/directory/search-filters";
@@ -99,7 +99,7 @@ export default async function SearchPage({
     | "recent") || "relevance";
   const page = getStr("page") ? Number(getStr("page")) : 1;
 
-  const [results, categories, cityRows] = await Promise.all([
+  const [results, allCategories, cityRows] = await Promise.all([
     searchBusinesses({
       q,
       category,
@@ -118,17 +118,10 @@ export default async function SearchPage({
       page,
       limit: 10,
     }),
-    prisma.businessCategory.findMany({
-      where: { isActive: true },
-      orderBy: { displayOrder: "asc" },
-      select: { slug: true, name: true },
-    }),
-    prisma.location.findMany({
-      select: { city: true },
-      distinct: ["city"],
-      orderBy: { city: "asc" },
-    }),
+    getActiveCategories(),
+    getDirectoryCities(),
   ]);
+  const categories = allCategories.map((c) => ({ slug: c.slug, name: c.name }));
 
   const buildPageLink = (targetPage: number) => {
     const p = new URLSearchParams();
