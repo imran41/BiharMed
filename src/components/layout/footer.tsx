@@ -33,14 +33,14 @@ export function Footer() {
 
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
-              Top City Pages
+              Top Bihar Cities
             </h4>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link href="/doctors/dermatologist-in-kolkata" className="hover:text-teal-400">Dermatologists in Kolkata</Link></li>
-              <li><Link href="/hospital-in-patna" className="hover:text-teal-400">Hospitals in Patna</Link></li>
-              <li><Link href="/diagnostic-centres-in-delhi" className="hover:text-teal-400">Diagnostic Centres in Delhi</Link></li>
-              <li><Link href="/search?city=Mumbai" className="hover:text-teal-400">Healthcare in Mumbai</Link></li>
-              <li><Link href="/search?city=Bengaluru" className="hover:text-teal-400">Healthcare in Bengaluru</Link></li>
+              <li><Link href="/search?city=Patna" className="hover:text-teal-400">Healthcare in Patna</Link></li>
+              <li><Link href="/search?city=Darbhanga" className="hover:text-teal-400">Healthcare in Darbhanga</Link></li>
+              <li><Link href="/search?city=Muzaffarpur" className="hover:text-teal-400">Healthcare in Muzaffarpur</Link></li>
+              <li><Link href="/search?city=Gaya" className="hover:text-teal-400">Healthcare in Gaya</Link></li>
+              <li><Link href="/search?city=Bhagalpur" className="hover:text-teal-400">Healthcare in Bhagalpur</Link></li>
             </ul>
           </div>
 
@@ -49,6 +49,7 @@ export function Footer() {
               For Businesses &amp; Trust
             </h4>
             <ul className="mt-3 space-y-2 text-sm">
+              <li><Link href="/about" className="hover:text-teal-400">About Us</Link></li>
               <li><Link href="/register?role=BUSINESS_OWNER" className="hover:text-teal-400">Register Healthcare Listing</Link></li>
               <li><Link href="/dashboard" className="hover:text-teal-400">Business Owner Dashboard</Link></li>
               <li><Link href="/login" className="hover:text-teal-400">Sign In</Link></li>

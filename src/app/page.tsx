@@ -263,6 +263,30 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* About BiharMed Section at Bottom of Homepage */}
+      <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#14BEF0]">
+              About BiharMed
+            </span>
+            <h2 className="mt-1 text-xl font-bold text-[#28328C]">
+              Better Healthcare. A Healthier Bihar.
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              BiharMed connects patients across all 38 districts of Bihar with verified doctors,
+              clinics, hospitals, diagnostic centres, pathology labs, and pharmacies — with direct
+              calling, WhatsApp enquiries, Google Maps directions, and 5-minute slot booking.
+            </p>
+          </div>
+          <Link href="/about" className="shrink-0">
+            <Button variant="outline" className="border-[#14BEF0] text-[#28328C] hover:bg-[#F5F7FA]">
+              About Us <ArrowRight className="h-4 w-4 text-[#14BEF0]" />
+            </Button>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }
