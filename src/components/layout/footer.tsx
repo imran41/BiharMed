@@ -19,9 +19,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Popular Categories
-            </h4>
+            </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/search?category=general-physicians" className="hover:text-teal-400">General Physicians</Link></li>
               <li><Link href="/search?category=cardiologists" className="hover:text-teal-400">Cardiologists</Link></li>
@@ -32,9 +32,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               Top Bihar Cities
-            </h4>
+            </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/search?city=Patna" className="hover:text-teal-400">Healthcare in Patna</Link></li>
               <li><Link href="/search?city=Darbhanga" className="hover:text-teal-400">Healthcare in Darbhanga</Link></li>
@@ -45,9 +45,9 @@ export function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-white">
               For Businesses &amp; Trust
-            </h4>
+            </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/about" className="hover:text-teal-400">About Us</Link></li>
               <li><Link href="/register?role=BUSINESS_OWNER" className="hover:text-teal-400">Register Healthcare Listing</Link></li>

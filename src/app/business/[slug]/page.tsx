@@ -43,8 +43,9 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${business.name} - ${business.category.name} in ${business.location.locality}, ${business.location.city}`;
-  const description = business.description.slice(0, 155);
+  const rawTitle = `${business.name} - ${business.category.name} in ${business.location.city}`;
+  const title = rawTitle.length > 52 ? `${business.name} (${business.location.city})`.slice(0, 54) : rawTitle;
+  const description = `${business.name} in ${business.location.locality}, ${business.location.city}. ${business.description}`.slice(0, 155);
 
   return {
     title,
@@ -105,43 +106,117 @@ export default async function BusinessProfilePage({
     notFound();
   }
 
-  // Increment profile visit asynchronously
-  await prisma.business.update({
-    where: { id: business.id },
-    data: { profileVisits: { increment: 1 } },
-  });
+  // Fire-and-forget visit increment so SSR/TTFB is never blocked by a write query
+  void prisma.business
+    .update({
+      where: { id: business.id },
+      data: { profileVisits: { increment: 1 } },
+    })
+    .catch(() => {});
 
   const openStatus = isBusinessOpenNow(business.hours);
   const faqs = Array.isArray(business.faqs)
     ? (business.faqs as { q: string; a: string }[])
     : [];
 
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const schemaType =
+    business.businessType === "DOCTOR"
+      ? "Physician"
+      : business.businessType === "HOSPITAL"
+        ? "Hospital"
+        : business.businessType === "PHARMACY"
+          ? "Pharmacy"
+          : business.businessType === "DIAGNOSTIC_CENTRE" ||
+              business.businessType === "PATHOLOGY_LAB"
+            ? "DiagnosticLab"
+            : "MedicalClinic";
+
+  const schemaDays = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": business.businessType === "DOCTOR" ? "Physician" : "MedicalOrganization",
-    name: business.name,
-    description: business.description,
-    telephone: business.phone,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: business.addressLine1,
-      addressLocality: business.location.locality,
-      addressRegion: business.location.state,
-      postalCode: business.location.pinCode,
-      addressCountry: "IN",
-    },
-    ...(business.totalReviews > 0
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: business.averageRating,
-            reviewCount: business.totalReviews,
-          },
-        }
-      : {}),
+    "@graph": [
+      {
+        "@type": schemaType,
+        "@id": `${baseUrl}/business/${business.slug}`,
+        name: business.name,
+        url: `${baseUrl}/business/${business.slug}`,
+        image: business.logoUrl || `${baseUrl}/biharmed-logo.png`,
+        description: business.description,
+        telephone: business.phone,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: business.addressLine1,
+          addressLocality: `${business.location.locality}, ${business.location.city}`,
+          addressRegion: business.location.state,
+          postalCode: business.location.pinCode,
+          addressCountry: "IN",
+        },
+        ...(business.latitude !== null && business.longitude !== null
+          ? {
+              geo: {
+                "@type": "GeoCoordinates",
+                latitude: business.latitude,
+                longitude: business.longitude,
+              },
+            }
+          : {}),
+        openingHoursSpecification: business.hours
+          .filter((h) => !h.isClosed)
+          .map((h) => ({
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: schemaDays[h.dayOfWeek],
+            opens: h.openTime,
+            closes: h.closeTime,
+          })),
+        ...(business.totalReviews > 0
+          ? {
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: business.averageRating,
+                reviewCount: business.totalReviews,
+                bestRating: 5,
+                worstRating: 1,
+              },
+              review: business.reviews.slice(0, 5).map((r) => ({
+                "@type": "Review",
+                author: { "@type": "Person", name: r.user.name || "Verified Patient" },
+                datePublished: r.createdAt.toISOString(),
+                reviewBody: r.comment,
+                reviewRating: {
+                  "@type": "Rating",
+                  ratingValue: r.rating,
+                  bestRating: 5,
+                  worstRating: 1,
+                },
+              })),
+            }
+          : {}),
+      },
+      ...(faqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              mainEntity: faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a },
+              })),
+            },
+          ]
+        : []),
+    ],
   };
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -200,7 +275,14 @@ export default async function BusinessProfilePage({
           <div className="flex flex-col gap-4 sm:flex-row">
             <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-blue-50 to-teal-50">
               {business.logoUrl ? (
-                <img src={business.logoUrl} alt={business.name} className="h-full w-full object-cover" />
+                <img
+                  src={business.logoUrl}
+                  alt={`${business.name} - ${business.category.name}`}
+                  width={96}
+                  height={96}
+                  fetchPriority="high"
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 <Stethoscope className="h-10 w-10 text-teal-700" />
               )}
@@ -300,7 +382,15 @@ export default async function BusinessProfilePage({
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {business.images.map((img) => (
                   <div key={img.id} className="overflow-hidden rounded-xl border border-slate-200 aspect-video bg-slate-100">
-                    <img src={img.url} alt={img.caption || business.name} className="h-full w-full object-cover" />
+                    <img
+                      src={img.url}
+                      alt={img.caption || `${business.name} photo`}
+                      width={400}
+                      height={160}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                 ))}
               </div>

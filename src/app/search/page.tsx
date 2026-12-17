@@ -23,10 +23,14 @@ export async function generateMetadata({
   const page = Number(getStr("page") || 1);
 
   const hasComplexFilters = Boolean(
-    getStr("minRating") ||
+    getStr("businessType") ||
+      getStr("locality") ||
+      getStr("pinCode") ||
+      getStr("minRating") ||
       getStr("verified") ||
       getStr("openNow") ||
       getStr("maxFee") ||
+      getStr("maxDistanceKm") ||
       getStr("lat") ||
       getStr("lng") ||
       getStr("sort") ||
@@ -164,12 +168,15 @@ export default async function SearchPage({
 
         <div className="lg:col-span-3 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <p className="text-sm text-slate-700">
-              Showing <strong className="text-slate-900">{results.total}</strong>{" "}
-              healthcare listings
-              {city ? ` in ${city}` : ""}
-              {q ? ` for "${q}"` : ""}
-            </p>
+            <div>
+              <h1 className="text-base font-bold text-[#28328C]">
+                {q || (category ? category.replace(/-/g, " ") : "Doctors, Clinics & Hospitals")}
+                {city ? ` in ${city}` : " in Bihar"}
+              </h1>
+              <p className="text-xs text-slate-600">
+                Showing <strong className="text-slate-900">{results.total}</strong> verified listings
+              </p>
+            </div>
 
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-slate-500 mr-1">Sort:</span>
@@ -198,9 +205,9 @@ export default async function SearchPage({
           {results.items.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
               <SearchX className="mx-auto h-12 w-12 text-slate-300" />
-              <h3 className="mt-3 text-lg font-bold text-slate-900">
+              <h2 className="mt-3 text-lg font-bold text-slate-900">
                 No matching healthcare listings found
-              </h3>
+              </h2>
               <p className="mt-1 text-sm text-slate-500">
                 Try broadening your location, removing some filters, or searching another speciality.
               </p>

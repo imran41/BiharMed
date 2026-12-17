@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 
-  const [businesses, categories] = await Promise.all([
+  const [businesses] = await Promise.all([
     prisma.business.findMany({
       where: { status: "APPROVED", deletedAt: null },
       select: {
@@ -15,10 +15,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         category: { select: { slug: true } },
         location: { select: { city: true } },
       },
-    }),
-    prisma.businessCategory.findMany({
-      where: { isActive: true },
-      select: { slug: true },
     }),
   ]);
 
@@ -47,13 +43,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  const categoryRoutes: MetadataRoute.Sitemap = categories.map((c) => ({
-    url: `${baseUrl}/search?category=${c.slug}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
   const businessRoutes: MetadataRoute.Sitemap = businesses.map((b) => ({
     url: `${baseUrl}/business/${b.slug}`,
     lastModified: b.updatedAt,
@@ -61,5 +50,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...landingRoutes, ...categoryRoutes, ...businessRoutes];
+  return [...staticRoutes, ...landingRoutes, ...businessRoutes];
 }

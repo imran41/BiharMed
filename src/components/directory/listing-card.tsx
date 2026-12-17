@@ -94,7 +94,11 @@ export function ListingCard({ business }: { business: ListingCardBusiness }) {
             {business.logoUrl ? (
               <img
                 src={business.logoUrl}
-                alt={business.name}
+                alt={`${business.name} - ${business.category.name}`}
+                width={96}
+                height={96}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             ) : (

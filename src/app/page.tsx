@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { getActiveCategories, getPopularCities } from "@/lib/cached-queries";
 import { isBusinessOpenNow } from "@/lib/utils";
@@ -32,6 +33,13 @@ import {
   Clock,
   ArrowRight,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
+  description:
+    "Discover verified doctors, clinics, hospitals, diagnostic centres, labs, and pharmacies across all 38 districts of Bihar. Book 5-minute slots online.",
+  alternates: { canonical: "/" },
+};
 
 export const dynamic = "force-dynamic";
 

@@ -18,11 +18,17 @@ export function Navbar() {
             <img
               src="/biharmed-icon.png"
               alt="BiharMed"
+              width={40}
+              height={40}
+              fetchPriority="high"
               className="h-10 w-10 rounded-lg object-contain sm:hidden"
             />
             <img
               src="/biharmed-logo.png"
               alt="BiharMed - Find, Book, Consult"
+              width={165}
+              height={44}
+              fetchPriority="high"
               className="hidden h-11 w-auto object-contain sm:block"
             />
           </Link>
