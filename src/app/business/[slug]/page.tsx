@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { DAY_NAMES, formatINR, getGoogleMapsEmbedUrl, getGoogleMapsUrl, isBusinessOpenNow } from "@/lib/utils";
+import { DAY_NAMES, formatINR, getBaseUrl, getGoogleMapsEmbedUrl, getGoogleMapsUrl, isBusinessOpenNow } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import {
   BadgeCheck,
@@ -119,7 +119,7 @@ export default async function BusinessProfilePage({
     ? (business.faqs as { q: string; a: string }[])
     : [];
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = getBaseUrl();
   const schemaType =
     business.businessType === "DOCTOR"
       ? "Physician"

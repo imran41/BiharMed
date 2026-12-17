@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PwaRegister } from "@/components/pwa-register";
+import { getBaseUrl } from "@/lib/utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,18 +17,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-function getSafeBaseUrl(): string {
-  const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
-  if (!raw) return "http://localhost:3000";
-  const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
-  try {
-    return new URL(withProto).origin;
-  } catch {
-    return "http://localhost:3000";
-  }
-}
-
-const baseUrl = getSafeBaseUrl();
+const baseUrl = getBaseUrl();
 
 export const viewport: Viewport = {
   themeColor: "#28328C",

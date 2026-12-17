@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getBaseUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About Us | BiharMed Healthcare Discovery Directory",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = getBaseUrl();
   const aboutJsonLd = {
     "@context": "https://schema.org",
     "@graph": [

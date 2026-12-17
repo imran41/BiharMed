@@ -5,6 +5,7 @@ import { resolveCategoryCitySlug } from "@/lib/seo-landing";
 import { ListingCard } from "@/components/directory/listing-card";
 import { SearchBar } from "@/components/directory/search-bar";
 import { ChevronRight } from "lucide-react";
+import { getBaseUrl } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,7 @@ export default async function DoctorsCityLandingPage({
   const resolved = await resolveCategoryCitySlug(slug);
   if (!resolved) notFound();
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  const baseUrl = getBaseUrl();
   const doctorsJsonLd = {
     "@context": "https://schema.org",
     "@graph": [

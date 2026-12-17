@@ -187,3 +187,14 @@ export function generateAlphanumericCode(length = 5): string {
   }
   return code;
 }
+
+export function getBaseUrl(): string {
+  const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
+  if (!raw) return "https://biharmed.com";
+  const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    return new URL(withProto).origin;
+  } catch {
+    return "https://biharmed.com";
+  }
+}
