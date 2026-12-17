@@ -118,14 +118,14 @@ export default async function HomePage() {
             <SearchBar />
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-blue-100">
               <span>Popular Searches:</span>
-              <Link href="/doctors/dermatologist-in-kolkata" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
-                Dermatologist in Kolkata
+              <Link href="/search?category=general-physicians&city=Patna" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
+                Doctors in Patna
               </Link>
-              <Link href="/hospital-in-patna" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
+              <Link href="/search?category=hospitals&city=Patna" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
                 Hospitals in Patna
               </Link>
-              <Link href="/diagnostic-centres-in-delhi" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
-                Diagnostic Centres in Delhi
+              <Link href="/search?category=diagnostic-centres" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
+                Diagnostic Centres
               </Link>
               <Link href="/search?category=pharmacies" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
                 24x7 Pharmacies
