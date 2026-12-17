@@ -65,12 +65,6 @@ export default function LoginPage() {
     }
   }
 
-  function fillDemo(email: string, pass: string) {
-    setIdentifier(email);
-    setPassword(pass);
-    setError("");
-  }
-
   return (
     <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-6">
@@ -188,26 +182,6 @@ export default function LoginPage() {
             </div>
           </CardContent>
         </Card>
-
-        <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-slate-700">
-          <p className="font-semibold text-blue-900">Demo Credentials (Development Only)</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fillDemo("customer@meddial.in", "Customer@123")}
-              className="rounded-lg border border-blue-200 bg-white px-2 py-1.5 font-medium hover:bg-blue-100 cursor-pointer"
-            >
-              Patient
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemo("owner1@meddial.in", "Owner@123")}
-              className="rounded-lg border border-teal-200 bg-white px-2 py-1.5 font-medium text-teal-800 hover:bg-teal-50 cursor-pointer"
-            >
-              Doctor
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
