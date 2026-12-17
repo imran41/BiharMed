@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
+import { PwaRegister } from "@/components/pwa-register";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,10 +29,21 @@ function getSafeBaseUrl(): string {
 
 const baseUrl = getSafeBaseUrl();
 
+export const viewport: Viewport = {
+  themeColor: "#28328C",
+  width: "device-width",
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   title: {
     default: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
     template: "%s | BiharMed",
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "BiharMed",
   },
   description:
     "Search, compare, and book appointments with verified doctors, clinics, hospitals, diagnostic centres, and pharmacies across all 38 districts of Bihar.",
@@ -130,6 +142,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(globalJsonLd) }}
         />
         <Providers>
+          <PwaRegister />
           <Navbar />
           <main id="main-content" className="flex-1">
             {children}
