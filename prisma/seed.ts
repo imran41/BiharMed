@@ -25,6 +25,8 @@ async function main() {
     { name: "Pharmacies", slug: "pharmacies", icon: "Pill", description: "24/7 medical stores, prescription medicines, and wellness products.", displayOrder: 15, isPopular: true },
     { name: "Physiotherapy Centres", slug: "physiotherapy-centres", icon: "Activity", description: "Rehabilitation, pain management, and post-surgery physiotherapy.", displayOrder: 16, isPopular: false },
     { name: "Veterinary Clinics", slug: "veterinary-clinics", icon: "PawPrint", description: "Pet doctors, vaccinations, and animal hospitals.", displayOrder: 17, isPopular: false },
+    { name: "Homeopathy Doctors", slug: "homeopathy-doctors", icon: "Leaf", description: "BHMS & homeopathic physicians for holistic, chronic, skin, and allergy care.", displayOrder: 18, isPopular: true },
+    { name: "BUMS Doctors (Unani)", slug: "bums-doctors", icon: "Sprout", description: "Qualified Unani (BUMS) physicians for traditional holistic and herbal medicine.", displayOrder: 19, isPopular: true },
   ];
 
   const categories: Record<string, string> = {};

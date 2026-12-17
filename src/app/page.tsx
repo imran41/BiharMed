@@ -24,6 +24,8 @@ import {
   Pill,
   Activity,
   PawPrint,
+  Leaf,
+  Sprout,
   ShieldCheck,
   MapPin,
   Star,
@@ -51,6 +53,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Pill,
   Activity,
   PawPrint,
+  Leaf,
+  Sprout,
 };
 
 export default async function HomePage() {
