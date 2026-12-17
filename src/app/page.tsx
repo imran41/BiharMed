@@ -121,8 +121,14 @@ export default async function HomePage() {
               <Link href="/search?category=general-physicians&city=Patna" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
                 Doctors in Patna
               </Link>
+              <Link href="/search?category=general-physicians&city=Darbhanga" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
+                Doctors in Darbhanga
+              </Link>
               <Link href="/search?category=hospitals&city=Patna" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
                 Hospitals in Patna
+              </Link>
+              <Link href="/search?category=hospitals&city=Darbhanga" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
+                Hospitals in Darbhanga
               </Link>
               <Link href="/search?category=diagnostic-centres" className="rounded-full bg-white/10 px-3 py-1 hover:bg-white/20">
                 Diagnostic Centres
