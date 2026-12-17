@@ -5,6 +5,7 @@ import { getActiveCategories, getDirectoryCities } from "@/lib/cached-queries";
 import { SearchBar } from "@/components/directory/search-bar";
 import { ListingCard } from "@/components/directory/listing-card";
 import { SearchFiltersSidebar } from "@/components/directory/search-filters";
+import { AutoLocateNearest } from "@/components/directory/auto-locate-nearest";
 import { SearchX } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -167,6 +168,10 @@ export default async function SearchPage({
         </div>
 
         <div className="lg:col-span-3 space-y-4">
+          <AutoLocateNearest
+            hasCoords={lat !== undefined && lng !== undefined}
+            hasManualLocation={Boolean(city || locality || pinCode)}
+          />
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
             <div>
               <h1 className="text-base font-bold text-[#28328C]">
