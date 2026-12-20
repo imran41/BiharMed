@@ -27,7 +27,7 @@ export async function GET(req: Request) {
     }),
     prisma.business.findUnique({
       where: { id: businessId },
-      select: { blockedDates: true },
+      select: { blockedDates: true, socialLinks: true },
     }),
     prisma.businessHour.findUnique({
       where: { businessId_dayOfWeek: { businessId, dayOfWeek } },
@@ -63,5 +63,23 @@ export async function GET(req: Request) {
       return `${hh}:${mm}`;
     });
 
-  return NextResponse.json({ bookedSlots, isClosed, isDateBlocked, shifts });
+  const rawDuration =
+    business?.socialLinks &&
+    typeof business.socialLinks === "object" &&
+    !Array.isArray(business.socialLinks) &&
+    "slotDurationMinutes" in business.socialLinks
+      ? Number((business.socialLinks as Record<string, unknown>).slotDurationMinutes)
+      : 15;
+  const slotDurationMinutes =
+    Number.isFinite(rawDuration) && rawDuration >= 5 && rawDuration <= 120
+      ? Math.round(rawDuration)
+      : 15;
+
+  return NextResponse.json({
+    bookedSlots,
+    isClosed,
+    isDateBlocked,
+    shifts,
+    slotDurationMinutes,
+  });
 }

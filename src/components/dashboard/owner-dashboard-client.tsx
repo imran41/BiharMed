@@ -61,6 +61,7 @@ interface OwnerBusiness {
   images: { id: string; url: string }[];
   hours?: ScheduleHourItem[];
   blockedDates?: string[] | null;
+  socialLinks?: Record<string, unknown> | null;
 }
 
 interface OwnerEnquiry {
@@ -638,6 +639,11 @@ export function OwnerDashboardClient({
                   businessName={scheduleBiz.name}
                   initialHours={scheduleBiz.hours}
                   initialBlockedDates={scheduleBiz.blockedDates}
+                  initialSlotDuration={
+                    scheduleBiz.socialLinks?.slotDurationMinutes
+                      ? Number(scheduleBiz.socialLinks.slotDurationMinutes)
+                      : 15
+                  }
                   onClose={() => setScheduleBiz(null)}
                   onSaved={(msg) => {
                     notify(msg);

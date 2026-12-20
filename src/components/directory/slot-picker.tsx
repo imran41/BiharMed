@@ -17,14 +17,18 @@ interface ShiftRange {
   closeTime: string;
 }
 
-function generateFiveMinSlotsForShifts(shifts: ShiftRange[]): string[] {
+function generateSlotsForShifts(
+  shifts: ShiftRange[],
+  slotDurationMinutes: number
+): string[] {
+  const step = Math.max(5, Math.min(120, Math.round(slotDurationMinutes || 15)));
   const slots: string[] = [];
   for (const sh of shifts) {
     const [oh, om] = sh.openTime.split(":").map(Number);
     const [ch, cm] = sh.closeTime.split(":").map(Number);
     const startMins = (Number.isFinite(oh) ? oh : 9) * 60 + (Number.isFinite(om) ? om : 0);
     const endMins = (Number.isFinite(ch) ? ch : 21) * 60 + (Number.isFinite(cm) ? cm : 0);
-    for (let m = startMins; m < endMins; m += 5) {
+    for (let m = startMins; m < endMins; m += step) {
       const hh = String(Math.floor(m / 60)).padStart(2, "0");
       const mm = String(m % 60).padStart(2, "0");
       const val = `${hh}:${mm}`;
@@ -43,10 +47,14 @@ export function SlotPicker({
 }: SlotPickerProps) {
   const [bookedSlots, setBookedSlots] = useState<string[]>([]);
   const [shifts, setShifts] = useState<ShiftRange[]>([{ openTime: "09:00", closeTime: "21:00" }]);
+  const [slotDurationMinutes, setSlotDurationMinutes] = useState<number>(15);
   const [isClosed, setIsClosed] = useState(false);
   const [period, setPeriod] = useState<"MORNING" | "AFTERNOON" | "EVENING">("MORNING");
 
-  const allSlots = useMemo(() => generateFiveMinSlotsForShifts(shifts), [shifts]);
+  const allSlots = useMemo(
+    () => generateSlotsForShifts(shifts, slotDurationMinutes),
+    [shifts, slotDurationMinutes]
+  );
 
   const filteredSlots = useMemo(() => {
     return allSlots.filter((s) => {
@@ -66,6 +74,9 @@ export function SlotPicker({
         if (!cancelled) {
           setBookedSlots(data.bookedSlots || []);
           setIsClosed(Boolean(data.isClosed));
+          if (Number.isFinite(Number(data.slotDurationMinutes))) {
+            setSlotDurationMinutes(Number(data.slotDurationMinutes));
+          }
           setShifts(
             Array.isArray(data.shifts) && data.shifts.length > 0
               ? data.shifts
@@ -88,9 +99,11 @@ export function SlotPicker({
       <div className="flex items-center justify-between gap-2">
         <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
           <Calendar className="h-3.5 w-3.5 text-[#14BEF0]" />
-          Select Date &amp; 5-Min Slot *
+          Select Date &amp; Time Slot *
         </label>
-        <span className="text-[11px] font-medium text-[#28328C]">5 min / slot</span>
+        <span className="text-[11px] font-medium text-[#28328C]">
+          {slotDurationMinutes} min / slot
+        </span>
       </div>
 
       <Input
@@ -168,7 +181,7 @@ export function SlotPicker({
       {selectedSlot && (
         <p className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
           <Clock className="h-3 w-3" />
-          Selected: {selectedDate} at {selectedSlot} (5-min slot)
+          Selected: {selectedDate} at {selectedSlot} ({slotDurationMinutes}-min slot)
         </p>
       )}
     </div>
