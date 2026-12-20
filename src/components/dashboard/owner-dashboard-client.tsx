@@ -25,6 +25,7 @@ import {
   AppointmentScheduleModal,
   ScheduleHourItem,
 } from "@/components/dashboard/appointment-schedule-modal";
+import { EditProfileModal } from "@/components/dashboard/edit-profile-modal";
 
 interface CategoryOption {
   id: string;
@@ -48,12 +49,16 @@ interface OwnerBusiness {
   isSponsored: boolean;
   listingTier: string;
   phone: string;
+  whatsappNumber?: string | null;
+  description?: string;
+  addressLine1?: string;
+  consultationFeeMin?: number | null;
   profileVisits: number;
   callClicks: number;
   whatsappClicks: number;
   enquiryCount: number;
   category: { name: string };
-  location: { city: string; locality: string; pinCode: string };
+  location: { state?: string; area?: string; city: string; locality: string; pinCode: string };
   leadCredit: { balance: number } | null;
   services: { id: string; name: string; priceMin: number | null }[];
   doctors: { id: string; name: string; specialization: string }[];
@@ -143,6 +148,7 @@ export function OwnerDashboardClient({
   // Selected business for adding service / doctor / verification / payment
   const [selectedBizId, setSelectedBizId] = useState("");
   const [scheduleBiz, setScheduleBiz] = useState<OwnerBusiness | null>(null);
+  const [editProfileBiz, setEditProfileBiz] = useState<OwnerBusiness | null>(null);
   const [enquiryFilter, setEnquiryFilter] = useState<"ALL" | "APPOINTMENT" | "ENQUIRY" | "CALLBACK">("ALL");
   const [replyMap, setReplyMap] = useState<Record<string, string>>({});
 
@@ -619,6 +625,13 @@ export function OwnerDashboardClient({
                             </button>
                             <button
                               type="button"
+                              onClick={() => setEditProfileBiz(b)}
+                              className="text-[#28328C] font-semibold hover:underline cursor-pointer"
+                            >
+                              Edit Profile &amp; Address
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => setScheduleBiz(b)}
                               className="text-teal-700 font-semibold hover:underline cursor-pointer"
                             >
@@ -645,6 +658,17 @@ export function OwnerDashboardClient({
                       : 15
                   }
                   onClose={() => setScheduleBiz(null)}
+                  onSaved={(msg) => {
+                    notify(msg);
+                    loadDashboard();
+                  }}
+                />
+              )}
+
+              {editProfileBiz && (
+                <EditProfileModal
+                  business={editProfileBiz}
+                  onClose={() => setEditProfileBiz(null)}
                   onSaved={(msg) => {
                     notify(msg);
                     loadDashboard();
