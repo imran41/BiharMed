@@ -324,7 +324,11 @@ function RegisterForm() {
                   </div>
                 )}
 
-                <DpdpConsentBlock value={consents} onChange={setConsents} mode="signup" />
+                <DpdpConsentBlock
+                  value={consents}
+                  onChange={setConsents}
+                  mode={role === "BUSINESS_OWNER" ? "doctor_signup" : "signup"}
+                />
 
                 <Button type="submit" variant={role === "BUSINESS_OWNER" ? "teal" : "default"} className="w-full" disabled={loading}>
                   {loading ? "Creating account..." : "Register & Send OTP"}

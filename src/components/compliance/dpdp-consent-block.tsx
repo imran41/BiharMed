@@ -1,6 +1,5 @@
 "use client";
 
-// [DRAFT - needs lawyer review] — DPDP Act 2023 Consent UI Component
 import { useState } from "react";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
@@ -21,9 +20,10 @@ export function DpdpConsentBlock({
 }: {
   value: DpdpConsentState;
   onChange: (next: DpdpConsentState) => void;
-  mode?: "booking" | "signup";
+  mode?: "booking" | "signup" | "doctor_signup";
 }) {
   const [lang, setLang] = useState<"en" | "hi">(value.language || "en");
+  const isDoctorSignup = mode === "doctor_signup";
 
   function setLanguage(nextLang: "en" | "hi") {
     setLang(nextLang);
@@ -35,7 +35,13 @@ export function DpdpConsentBlock({
       <div className="flex items-center justify-between gap-2">
         <span className="font-semibold text-[#28328C] flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-[#14BEF0]" />
-          {lang === "hi" ? "डेटा सहमति सूचना (DPDP ड्राफ्ट)" : "Data & Privacy Consent (Draft)"}
+          {isDoctorSignup
+            ? lang === "hi"
+              ? "प्रदाता डेटा और लिस्टिंग सहमति"
+              : "Provider Data & Listing Consent"
+            : lang === "hi"
+              ? "डेटा और गोपनीयता सहमति"
+              : "Data & Privacy Consent"}
         </span>
         <div className="flex rounded-md border border-slate-300 bg-white overflow-hidden text-[11px]">
           <button
@@ -59,7 +65,29 @@ export function DpdpConsentBlock({
         </div>
       </div>
 
-      {lang === "en" ? (
+      {isDoctorSignup ? (
+        lang === "en" ? (
+          <p className="text-[11px] leading-relaxed text-slate-600">
+            <strong>What we collect:</strong> Your name, clinic/hospital details, phone number, email, address, medical registration number, and schedule timings.{" "}
+            <strong>Who sees it:</strong> Patients searching BiharMed (public profile) and BiharMed admins for verification and moderation.{" "}
+            <strong>Retention:</strong> Kept while your listing is active or until you request deletion in{" "}
+            <Link href="/privacy-data" className="text-[#14BEF0] underline">
+              Privacy &amp; Data
+            </Link>
+            .
+          </p>
+        ) : (
+          <p className="text-[11px] leading-relaxed text-slate-600">
+            <strong>हम क्या जानकारी लेते हैं:</strong> आपका नाम, क्लिनिक/अस्पताल विवरण, फोन नंबर, ईमेल, पता, मेडिकल रजिस्ट्रेशन नंबर और समय।{" "}
+            <strong>इसे कौन देखता है:</strong> BiharMed पर खोजने वाले मरीज (सार्वजनिक प्रोफ़ाइल) और सत्यापन के लिए BiharMed एडमिन।{" "}
+            <strong>सुरक्षा अवधि:</strong> जब तक आपकी लिस्टिंग सक्रिय है या आप{" "}
+            <Link href="/privacy-data" className="text-[#14BEF0] underline">
+              Privacy &amp; Data
+            </Link>{" "}
+            से हटाने का अनुरोध नहीं करते।
+          </p>
+        )
+      ) : lang === "en" ? (
         <p className="text-[11px] leading-relaxed text-slate-600">
           <strong>What we collect:</strong> Your name, mobile number, optional email, and optional short reason.{" "}
           <strong>Who sees it:</strong> Your selected doctor/clinic and BiharMed admins.{" "}
@@ -90,7 +118,41 @@ export function DpdpConsentBlock({
           className="mt-0.5 h-3.5 w-3.5 accent-[#14BEF0]"
         />
         <span>
-          {lang === "hi" ? (
+          {isDoctorSignup ? (
+            lang === "hi" ? (
+              <>
+                <strong>(आवश्यक)</strong> मैं पुष्टि करता/करती हूँ कि मैं एक अधिकृत डॉक्टर/प्रदाता हूँ, मेरी जानकारी तथ्यात्मक है (
+                <Link href="/content-policy" className="text-[#14BEF0] underline">
+                  Content Policy
+                </Link>
+                ), और मैं{" "}
+                <Link href="/privacy" className="text-[#14BEF0] underline">
+                  Privacy Policy
+                </Link>{" "}
+                व{" "}
+                <Link href="/terms" className="text-[#14BEF0] underline">
+                  Terms
+                </Link>{" "}
+                स्वीकार करता/करती हूँ।
+              </>
+            ) : (
+              <>
+                <strong>(Required)</strong> I confirm I am an authorized healthcare provider/representative, my listing information is factual (
+                <Link href="/content-policy" className="text-[#14BEF0] underline">
+                  Content Policy
+                </Link>
+                ), and I accept the{" "}
+                <Link href="/privacy" className="text-[#14BEF0] underline">
+                  Privacy Policy
+                </Link>{" "}
+                and{" "}
+                <Link href="/terms" className="text-[#14BEF0] underline">
+                  Terms
+                </Link>
+                .
+              </>
+            )
+          ) : lang === "hi" ? (
             <>
               <strong>(आवश्यक)</strong> मैं{" "}
               {mode === "signup" ? "खाता बनाने और सेवा उपयोग" : "अपॉइंटमेंट बुकिंग और क्लिनिक संपर्क"}{" "}
@@ -133,9 +195,13 @@ export function DpdpConsentBlock({
           className="mt-0.5 h-3.5 w-3.5 accent-[#14BEF0]"
         />
         <span>
-          {lang === "hi"
-            ? "(वैकल्पिक) मुझे SMS, WhatsApp या ईमेल द्वारा अपॉइंटमेंट रिमाइंडर और अपडेट भेजें।"
-            : "(Optional) Send me appointment reminders and status updates via SMS, WhatsApp, or email."}
+          {isDoctorSignup
+            ? lang === "hi"
+              ? "(वैकल्पिक) मुझे SMS, WhatsApp या ईमेल द्वारा अपॉइंटमेंट अलर्ट और लिस्टिंग अपडेट भेजें।"
+              : "(Optional) Send me appointment alerts, listing status updates, and notifications via SMS, WhatsApp, or email."
+            : lang === "hi"
+              ? "(वैकल्पिक) मुझे SMS, WhatsApp या ईमेल द्वारा अपॉइंटमेंट रिमाइंडर और अपडेट भेजें।"
+              : "(Optional) Send me appointment reminders and status updates via SMS, WhatsApp, or email."}
         </span>
       </label>
 
@@ -148,49 +214,55 @@ export function DpdpConsentBlock({
           className="mt-0.5 h-3.5 w-3.5 accent-[#14BEF0]"
         />
         <span>
-          {lang === "hi"
-            ? "(वैकल्पिक) मुझे स्वास्थ्य सुझाव और प्रचार ऑफ़र भेजें। (इसके बिना भी बुकिंग की जा सकती है)"
-            : "(Optional) Send me optional health updates and promotional offers. (Booking works without this)"}
+          {isDoctorSignup
+            ? lang === "hi"
+              ? "(वैकल्पिक) मुझे BiharMed प्रदाता अपडेट और प्रचार ऑफ़र भेजें। (इसके बिना भी पंजीकरण हो सकता है)"
+              : "(Optional) Send me BiharMed provider updates and promotional offers. (Registration works without this)"
+            : lang === "hi"
+              ? "(वैकल्पिक) मुझे स्वास्थ्य सुझाव और प्रचार ऑफ़र भेजें। (इसके बिना भी बुकिंग की जा सकती है)"
+              : "(Optional) Send me optional health updates and promotional offers. (Booking works without this)"}
         </span>
       </label>
 
-      {/* 4. Child (<18) Guardian Consent */}
-      <div className="border-t border-slate-200 pt-2 space-y-2">
-        <label className="flex items-start gap-2 cursor-pointer text-slate-700">
-          <input
-            type="checkbox"
-            checked={value.isMinor}
-            onChange={(e) =>
-              onChange({
-                ...value,
-                isMinor: e.target.checked,
-                guardianName: e.target.checked ? value.guardianName : "",
-              })
-            }
-            className="mt-0.5 h-3.5 w-3.5 accent-[#28328C]"
-          />
-          <span>
-            {lang === "hi"
-              ? "यह बुकिंग/प्रोफ़ाइल 18 वर्ष से कम उम्र के बच्चे के लिए है (अभिभावक की सहमति आवश्यक)।"
-              : "This booking/profile is for a child under 18 (parent/guardian consent required)."}
-          </span>
-        </label>
+      {/* 4. Child (<18) Guardian Consent (Patient / Booking only) */}
+      {!isDoctorSignup && (
+        <div className="border-t border-slate-200 pt-2 space-y-2">
+          <label className="flex items-start gap-2 cursor-pointer text-slate-700">
+            <input
+              type="checkbox"
+              checked={value.isMinor}
+              onChange={(e) =>
+                onChange({
+                  ...value,
+                  isMinor: e.target.checked,
+                  guardianName: e.target.checked ? value.guardianName : "",
+                })
+              }
+              className="mt-0.5 h-3.5 w-3.5 accent-[#28328C]"
+            />
+            <span>
+              {lang === "hi"
+                ? "यह बुकिंग/प्रोफ़ाइल 18 वर्ष से कम उम्र के बच्चे के लिए है (अभिभावक की सहमति आवश्यक)।"
+                : "This booking/profile is for a child under 18 (parent/guardian consent required)."}
+            </span>
+          </label>
 
-        {value.isMinor && (
-          <input
-            type="text"
-            required
-            value={value.guardianName}
-            onChange={(e) => onChange({ ...value, guardianName: e.target.value })}
-            placeholder={
-              lang === "hi"
-                ? "माता-पिता / अभिभावक का पूरा नाम लिखें *"
-                : "Parent / Legal Guardian Full Name *"
-            }
-            className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
-          />
-        )}
-      </div>
+          {value.isMinor && (
+            <input
+              type="text"
+              required
+              value={value.guardianName}
+              onChange={(e) => onChange({ ...value, guardianName: e.target.value })}
+              placeholder={
+                lang === "hi"
+                  ? "माता-पिता / अभिभावक का पूरा नाम लिखें *"
+                  : "Parent / Legal Guardian Full Name *"
+              }
+              className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs"
+            />
+          )}
+        </div>
+      )}
     </div>
   );
 }
