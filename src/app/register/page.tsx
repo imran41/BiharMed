@@ -83,8 +83,17 @@ function RegisterForm() {
       if (!res.ok) {
         setError(data.error || "Registration failed");
       } else {
-        if (data.devOtp) setDevOtp(data.devOtp);
-        setStep("OTP");
+        const loginRes = await signIn("credentials", {
+          identifier: email,
+          password,
+          redirect: false,
+        });
+        if (loginRes?.error) {
+          router.push("/login");
+        } else {
+          router.push(role === "BUSINESS_OWNER" ? "/dashboard" : "/");
+          router.refresh();
+        }
       }
     } catch {
       setError("Network error. Please try again.");
@@ -331,7 +340,7 @@ function RegisterForm() {
                 />
 
                 <Button type="submit" variant={role === "BUSINESS_OWNER" ? "teal" : "default"} className="w-full" disabled={loading}>
-                  {loading ? "Creating account..." : "Register & Send OTP"}
+                  {loading ? "Creating account..." : "Create Account"}
                 </Button>
 
                 <Button

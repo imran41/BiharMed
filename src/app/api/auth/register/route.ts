@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, hashIp, logAudit, sanitizeText } from "@/lib/security";
 import { DPDP_CONSENT_TEXT_VERSION } from "@/lib/legal-drafts";
@@ -67,8 +66,6 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = await bcrypt.hash(parsed.data.password, 10);
-    const otpCode = String(crypto.randomInt(100000, 999999));
-    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     const user = await prisma.$transaction(async (tx) => {
       const created = await tx.user.create({
@@ -78,8 +75,6 @@ export async function POST(req: Request) {
           phone,
           passwordHash,
           role: parsed.data.role as UserRole,
-          otpCode,
-          otpExpiresAt,
           consentAcceptedAt: new Date(),
         },
       });
@@ -199,11 +194,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       {
-        message: "Registration successful. Please verify your OTP.",
+        message: "Registration successful.",
         userId: user.id,
         email: user.email,
-        // Returned only in non-production for dev testing without SMS/SMTP gateway
-        ...(process.env.NODE_ENV !== "production" ? { devOtp: otpCode } : {}),
       },
       { status: 201 }
     );
