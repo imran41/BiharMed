@@ -19,7 +19,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatINR, BIHAR_DISTRICTS } from "@/lib/utils";
+import { formatINR } from "@/lib/utils";
+import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
 
 interface CategoryOption {
   id: string;
@@ -121,7 +122,9 @@ export function OwnerDashboardClient({
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
   const [newCategoryId, setNewCategoryId] = useState(categories[0]?.id || "");
-  const [newCity, setNewCity] = useState<string>("Patna");
+  const [newState, setNewState] = useState<string>("Bihar");
+  const [newDistrict, setNewDistrict] = useState<string>("Patna");
+  const [newCity, setNewCity] = useState<string>("");
   const [newLocality, setNewLocality] = useState("");
   const [newPinCode, setNewPinCode] = useState("");
   const [newType, setNewType] = useState("CLINIC");
@@ -175,8 +178,9 @@ export function OwnerDashboardClient({
         name: newName,
         categoryId: newCategoryId,
         manualLocation: {
-          state: "Bihar",
-          city: newCity,
+          state: newState,
+          district: newDistrict,
+          city: newCity.trim() || newDistrict,
           locality: newLocality,
           pinCode: newPinCode,
         },
@@ -451,16 +455,35 @@ export function OwnerDashboardClient({
                       </select>
                       <select
                         required
-                        value={newCity}
-                        onChange={(e) => setNewCity(e.target.value)}
+                        value={newState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setNewState(nextState);
+                          setNewDistrict(INDIA_DISTRICTS_BY_STATE[nextState]?.[0] || "");
+                        }}
                         className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
                       >
-                        <option value="">Select Bihar District *</option>
-                        {BIHAR_DISTRICTS.map((d) => (
-                          <option key={d} value={d}>{d} (Bihar)</option>
+                        {INDIA_STATES.map((st) => (
+                          <option key={st} value={st}>{st}</option>
                         ))}
                       </select>
-                      <Input required placeholder="Locality / Area *" value={newLocality} onChange={(e) => setNewLocality(e.target.value)} />
+                      {INDIA_DISTRICTS_BY_STATE[newState]?.length ? (
+                        <select
+                          required
+                          value={newDistrict}
+                          onChange={(e) => setNewDistrict(e.target.value)}
+                          className="h-10 rounded-lg border border-slate-300 px-3 text-sm"
+                        >
+                          <option value="">Select District *</option>
+                          {INDIA_DISTRICTS_BY_STATE[newState].map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <Input required placeholder="District *" value={newDistrict} onChange={(e) => setNewDistrict(e.target.value)} />
+                      )}
+                      <Input required placeholder="City / Town *" value={newCity} onChange={(e) => setNewCity(e.target.value)} />
+                      <Input required placeholder="Area / Locality *" value={newLocality} onChange={(e) => setNewLocality(e.target.value)} />
                       <Input required placeholder="PIN Code (e.g. 800001) *" value={newPinCode} onChange={(e) => setNewPinCode(e.target.value)} />
                       <Input required placeholder="Phone Number *" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
                       <Input type="number" placeholder="Min Consultation Fee (INR)" value={newFeeMin} onChange={(e) => setNewFeeMin(e.target.value)} />

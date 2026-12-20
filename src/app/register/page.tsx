@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { signInWithGoogleFirebase } from "@/lib/firebase-client";
+import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
 
 function RegisterForm() {
   const router = useRouter();
@@ -23,6 +24,10 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [medicalRegNo, setMedicalRegNo] = useState("");
+  const [docState, setDocState] = useState("Bihar");
+  const [docDistrict, setDocDistrict] = useState("Patna");
+  const [docCity, setDocCity] = useState("");
+  const [docArea, setDocArea] = useState("");
   const [consent, setConsent] = useState(false);
 
   const [step, setStep] = useState<"FORM" | "OTP">("FORM");
@@ -51,6 +56,10 @@ function RegisterForm() {
           role,
           companyName: role === "BUSINESS_OWNER" ? companyName : undefined,
           medicalRegNo: role === "BUSINESS_OWNER" ? medicalRegNo : undefined,
+          state: role === "BUSINESS_OWNER" ? docState : undefined,
+          district: role === "BUSINESS_OWNER" ? docDistrict : undefined,
+          city: role === "BUSINESS_OWNER" ? docCity : undefined,
+          area: role === "BUSINESS_OWNER" ? docArea : undefined,
           consentAccepted: consent,
         }),
       });
@@ -224,6 +233,76 @@ function RegisterForm() {
                         value={medicalRegNo}
                         onChange={(e) => setMedicalRegNo(e.target.value)}
                         placeholder="e.g. WBMC-12345"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-teal-900">
+                        State *
+                      </label>
+                      <select
+                        required
+                        value={docState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setDocState(nextState);
+                          setDocDistrict(INDIA_DISTRICTS_BY_STATE[nextState]?.[0] || "");
+                        }}
+                        className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                      >
+                        {INDIA_STATES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-teal-900">
+                        District *
+                      </label>
+                      {INDIA_DISTRICTS_BY_STATE[docState]?.length ? (
+                        <select
+                          required
+                          value={docDistrict}
+                          onChange={(e) => setDocDistrict(e.target.value)}
+                          className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        >
+                          <option value="">Select District</option>
+                          {INDIA_DISTRICTS_BY_STATE[docState].map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <Input
+                          required
+                          value={docDistrict}
+                          onChange={(e) => setDocDistrict(e.target.value)}
+                          placeholder="Enter District"
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-teal-900">
+                        City / Town *
+                      </label>
+                      <Input
+                        required
+                        value={docCity}
+                        onChange={(e) => setDocCity(e.target.value)}
+                        placeholder="e.g. Patna, Darbhanga, Pune"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-teal-900">
+                        Area / Locality *
+                      </label>
+                      <Input
+                        required
+                        value={docArea}
+                        onChange={(e) => setDocArea(e.target.value)}
+                        placeholder="e.g. Boring Road, Kankarbagh"
                       />
                     </div>
                   </div>

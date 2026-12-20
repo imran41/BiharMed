@@ -14,6 +14,7 @@ const createBusinessSchema = z.object({
   manualLocation: z
     .object({
       state: z.string().optional(),
+      district: z.string().optional(),
       city: z.string().min(2).max(100),
       locality: z.string().min(2).max(100),
       pinCode: z.string().min(4).max(12),
@@ -145,12 +146,14 @@ export async function POST(req: Request) {
     let resolvedLocationId = parsed.data.locationId;
     if (parsed.data.manualLocation) {
       const mCity = sanitizeText(parsed.data.manualLocation.city);
-      const mState = "Bihar";
+      const mState = sanitizeText(parsed.data.manualLocation.state || "Bihar");
+      const mDistrict = sanitizeText(parsed.data.manualLocation.district || mCity);
       const mLocality = sanitizeText(parsed.data.manualLocation.locality);
       const mPin = sanitizeText(parsed.data.manualLocation.pinCode);
 
       const existingLoc = await prisma.location.findFirst({
         where: {
+          state: { equals: mState, mode: "insensitive" },
           city: { equals: mCity, mode: "insensitive" },
           locality: { equals: mLocality, mode: "insensitive" },
           pinCode: mPin,
@@ -166,7 +169,7 @@ export async function POST(req: Request) {
             country: "India",
             state: mState,
             city: mCity,
-            area: mCity,
+            area: mDistrict,
             locality: mLocality,
             pinCode: mPin,
             slug: locSlug,

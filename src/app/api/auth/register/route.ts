@@ -14,6 +14,10 @@ const registerSchema = z.object({
   role: z.enum(["CUSTOMER", "BUSINESS_OWNER"]).default("CUSTOMER"),
   companyName: z.string().max(150).optional(),
   medicalRegNo: z.string().max(80).optional(),
+  state: z.string().max(100).optional(),
+  district: z.string().max(100).optional(),
+  city: z.string().max(100).optional(),
+  area: z.string().max(150).optional(),
   consentAccepted: z.literal(true, {
     message: "You must accept the privacy & terms consent.",
   }),
@@ -77,6 +81,37 @@ export async function POST(req: Request) {
             medicalRegNo: parsed.data.medicalRegNo ? sanitizeText(parsed.data.medicalRegNo) : null,
           },
         });
+
+        if (parsed.data.state && parsed.data.city && parsed.data.area) {
+          const sState = sanitizeText(parsed.data.state);
+          const sDistrict = parsed.data.district ? sanitizeText(parsed.data.district) : sanitizeText(parsed.data.city);
+          const sCity = sanitizeText(parsed.data.city);
+          const sArea = sanitizeText(parsed.data.area);
+          const existingLoc = await tx.location.findFirst({
+            where: {
+              state: { equals: sState, mode: "insensitive" },
+              city: { equals: sCity, mode: "insensitive" },
+              locality: { equals: sArea, mode: "insensitive" },
+            },
+          });
+          if (!existingLoc) {
+            const locSlug = `${sCity}-${sArea}-${Math.random().toString(36).slice(2, 6)}`
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "");
+            await tx.location.create({
+              data: {
+                country: "India",
+                state: sState,
+                city: sCity,
+                area: sDistrict,
+                locality: sArea,
+                pinCode: "000000",
+                slug: locSlug,
+              },
+            });
+          }
+        }
       }
 
       return created;
@@ -87,7 +122,13 @@ export async function POST(req: Request) {
       action: "USER_REGISTERED",
       entityType: "USER",
       entityId: user.id,
-      details: { role: user.role },
+      details: {
+        role: user.role,
+        ...(parsed.data.state ? { state: parsed.data.state } : {}),
+        ...(parsed.data.district ? { district: parsed.data.district } : {}),
+        ...(parsed.data.city ? { city: parsed.data.city } : {}),
+        ...(parsed.data.area ? { area: parsed.data.area } : {}),
+      },
       ipAddress: ip,
     });
 
