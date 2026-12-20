@@ -10,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { signInWithGoogleFirebase } from "@/lib/firebase-client";
 import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
+import {
+  DpdpConsentBlock,
+  DpdpConsentState,
+} from "@/components/compliance/dpdp-consent-block";
 
 function RegisterForm() {
   const router = useRouter();
@@ -28,7 +32,14 @@ function RegisterForm() {
   const [docDistrict, setDocDistrict] = useState("Patna");
   const [docCity, setDocCity] = useState("");
   const [docArea, setDocArea] = useState("");
-  const [consent, setConsent] = useState(false);
+  const [consents, setConsents] = useState<DpdpConsentState>({
+    bookingConsent: false,
+    remindersConsent: false,
+    marketingConsent: false,
+    isMinor: false,
+    guardianName: "",
+    language: "en",
+  });
 
   const [step, setStep] = useState<"FORM" | "OTP">("FORM");
   const [otp, setOtp] = useState("");
@@ -39,8 +50,12 @@ function RegisterForm() {
   async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!consent) {
-      setError("Please accept the privacy & terms consent.");
+    if (!consents.bookingConsent) {
+      setError("Please accept the required account consent.");
+      return;
+    }
+    if (consents.isMinor && !consents.guardianName.trim()) {
+      setError("Parent / legal guardian name is required for users under 18.");
       return;
     }
     setLoading(true);
@@ -60,7 +75,8 @@ function RegisterForm() {
           district: role === "BUSINESS_OWNER" ? docDistrict : undefined,
           city: role === "BUSINESS_OWNER" ? docCity : undefined,
           area: role === "BUSINESS_OWNER" ? docArea : undefined,
-          consentAccepted: consent,
+          consentAccepted: consents.bookingConsent,
+          consents,
         }),
       });
       const data = await res.json();
@@ -308,25 +324,7 @@ function RegisterForm() {
                   </div>
                 )}
 
-                <label className="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-300"
-                  />
-                  <span>
-                    I consent to BiharMed storing my account details and contacting me regarding my enquiries or listings in accordance with the{" "}
-                    <Link href="/privacy" className="font-semibold text-blue-700 underline">
-                      Privacy Policy
-                    </Link>{" "}
-                    and{" "}
-                    <Link href="/terms" className="font-semibold text-blue-700 underline">
-                      Terms &amp; Conditions
-                    </Link>
-                    .
-                  </span>
-                </label>
+                <DpdpConsentBlock value={consents} onChange={setConsents} mode="signup" />
 
                 <Button type="submit" variant={role === "BUSINESS_OWNER" ? "teal" : "default"} className="w-full" disabled={loading}>
                   {loading ? "Creating account..." : "Register & Send OTP"}

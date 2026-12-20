@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { checkRateLimit, getClientIp, sanitizeText } from "@/lib/security";
+import { checkRateLimit, getClientIp, hashIp, sanitizeText } from "@/lib/security";
 import { sendBookingAlerts } from "@/lib/notifications";
 import { generateAlphanumericCode } from "@/lib/utils";
+import { DPDP_CONSENT_TEXT_VERSION } from "@/lib/legal-drafts";
 import { EnquiryType } from "@prisma/client";
 
 const enquirySchema = z
@@ -16,10 +17,20 @@ const enquirySchema = z
     enquiryType: z
       .enum(["ENQUIRY", "CALLBACK", "APPOINTMENT", "WHATSAPP_INTENT"])
       .default("ENQUIRY"),
-    message: z.string().min(5).max(1000),
+    message: z.string().max(1000).optional().default(""),
     preferredDate: z.string().optional(),
     doctorId: z.string().optional(),
     source: z.string().max(40).optional(),
+    consents: z
+      .object({
+        bookingConsent: z.boolean(),
+        remindersConsent: z.boolean().optional(),
+        marketingConsent: z.boolean().optional(),
+        isMinor: z.boolean().optional(),
+        guardianName: z.string().max(120).optional(),
+        language: z.enum(["en", "hi"]).optional(),
+      })
+      .optional(),
   })
   .refine(
     (data) =>
@@ -46,6 +57,21 @@ export async function POST(req: Request) {
         { error: parsed.error.issues[0]?.message || "Invalid enquiry fields" },
         { status: 400 }
       );
+    }
+
+    if (parsed.data.consents) {
+      if (!parsed.data.consents.bookingConsent) {
+        return NextResponse.json(
+          { error: "Please accept the required booking consent to proceed." },
+          { status: 400 }
+        );
+      }
+      if (parsed.data.consents.isMinor && !parsed.data.consents.guardianName?.trim()) {
+        return NextResponse.json(
+          { error: "Parent or legal guardian name is required for patients under 18." },
+          { status: 400 }
+        );
+      }
     }
 
     const session = await auth();
@@ -115,7 +141,7 @@ export async function POST(req: Request) {
           enquiryType: parsed.data.enquiryType as EnquiryType,
           interactionType: "FORM",
           source: parsed.data.source ? sanitizeText(parsed.data.source) : "WEBSITE",
-          message: sanitizeText(parsed.data.message),
+          message: sanitizeText(parsed.data.message || "Appointment request"),
           preferredDate: slotDate,
           appointmentStatus: isAppt ? "PENDING_CONFIRMATION" : null,
         },
@@ -147,6 +173,62 @@ export async function POST(req: Request) {
           link: "/dashboard?tab=enquiries",
         },
       });
+
+      const c = parsed.data.consents;
+      if (c) {
+        const ipHash = hashIp(ip);
+        const subjectIdentifier = parsed.data.customerEmail || parsed.data.customerPhone;
+        const lang = c.language || "en";
+        const isMinor = Boolean(c.isMinor);
+        const guardianName = isMinor && c.guardianName ? sanitizeText(c.guardianName) : null;
+        const recordsToCreate = [
+          {
+            userId: session?.user?.id || null,
+            subjectIdentifier,
+            purpose: "BOOKING",
+            textVersion: DPDP_CONSENT_TEXT_VERSION,
+            language: lang,
+            ipHash,
+            status: "GIVEN",
+            isMinor,
+            isGuardianConsent: isMinor,
+            guardianName,
+          },
+          ...(c.remindersConsent
+            ? [
+                {
+                  userId: session?.user?.id || null,
+                  subjectIdentifier,
+                  purpose: "REMINDERS",
+                  textVersion: DPDP_CONSENT_TEXT_VERSION,
+                  language: lang,
+                  ipHash,
+                  status: "GIVEN",
+                  isMinor,
+                  isGuardianConsent: isMinor,
+                  guardianName,
+                },
+              ]
+            : []),
+          ...(c.marketingConsent
+            ? [
+                {
+                  userId: session?.user?.id || null,
+                  subjectIdentifier,
+                  purpose: "MARKETING",
+                  textVersion: DPDP_CONSENT_TEXT_VERSION,
+                  language: lang,
+                  ipHash,
+                  status: "GIVEN",
+                  isMinor,
+                  isGuardianConsent: isMinor,
+                  guardianName,
+                },
+              ]
+            : []),
+        ];
+        await tx.consentRecord.createMany({ data: recordsToCreate });
+      }
 
       return created;
     });

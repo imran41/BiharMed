@@ -3,7 +3,8 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, getClientIp, logAudit, sanitizeText } from "@/lib/security";
+import { checkRateLimit, getClientIp, hashIp, logAudit, sanitizeText } from "@/lib/security";
+import { DPDP_CONSENT_TEXT_VERSION } from "@/lib/legal-drafts";
 import { UserRole } from "@prisma/client";
 
 const registerSchema = z.object({
@@ -21,6 +22,16 @@ const registerSchema = z.object({
   consentAccepted: z.literal(true, {
     message: "You must accept the privacy & terms consent.",
   }),
+  consents: z
+    .object({
+      bookingConsent: z.boolean(),
+      remindersConsent: z.boolean().optional(),
+      marketingConsent: z.boolean().optional(),
+      isMinor: z.boolean().optional(),
+      guardianName: z.string().max(120).optional(),
+      language: z.enum(["en", "hi"]).optional(),
+    })
+    .optional(),
 });
 
 export async function POST(req: Request) {
@@ -113,6 +124,60 @@ export async function POST(req: Request) {
           }
         }
       }
+
+      const ipHash = hashIp(ip);
+      const c = parsed.data.consents;
+      const isMinor = Boolean(c?.isMinor);
+      const guardianName = isMinor && c?.guardianName ? sanitizeText(c.guardianName) : null;
+      const lang = c?.language || "en";
+      await tx.consentRecord.createMany({
+        data: [
+          {
+            userId: created.id,
+            subjectIdentifier: email,
+            purpose: "BOOKING",
+            textVersion: DPDP_CONSENT_TEXT_VERSION,
+            language: lang,
+            ipHash,
+            status: "GIVEN",
+            isMinor,
+            isGuardianConsent: isMinor,
+            guardianName,
+          },
+          ...(c?.remindersConsent
+            ? [
+                {
+                  userId: created.id,
+                  subjectIdentifier: email,
+                  purpose: "REMINDERS",
+                  textVersion: DPDP_CONSENT_TEXT_VERSION,
+                  language: lang,
+                  ipHash,
+                  status: "GIVEN",
+                  isMinor,
+                  isGuardianConsent: isMinor,
+                  guardianName,
+                },
+              ]
+            : []),
+          ...(c?.marketingConsent
+            ? [
+                {
+                  userId: created.id,
+                  subjectIdentifier: email,
+                  purpose: "MARKETING",
+                  textVersion: DPDP_CONSENT_TEXT_VERSION,
+                  language: lang,
+                  ipHash,
+                  status: "GIVEN",
+                  isMinor,
+                  isGuardianConsent: isMinor,
+                  guardianName,
+                },
+              ]
+            : []),
+        ],
+      });
 
       return created;
     });

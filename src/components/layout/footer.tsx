@@ -53,8 +53,12 @@ export function Footer() {
               <li><Link href="/register?role=BUSINESS_OWNER" className="hover:text-teal-400">Register Healthcare Listing</Link></li>
               <li><Link href="/dashboard" className="hover:text-teal-400">Business Owner Dashboard</Link></li>
               <li><Link href="/login" className="hover:text-teal-400">Sign In</Link></li>
-              <li><Link href="/terms" className="hover:text-teal-400">Terms &amp; Conditions</Link></li>
+              <li><Link href="/privacy-data" className="hover:text-teal-400">Privacy &amp; Data</Link></li>
+              <li><Link href="/terms" className="hover:text-teal-400">Terms of Use</Link></li>
               <li><Link href="/privacy" className="hover:text-teal-400">Privacy Policy</Link></li>
+              <li><Link href="/medical-disclaimer" className="hover:text-teal-400">Medical Disclaimer</Link></li>
+              <li><Link href="/refund-policy" className="hover:text-teal-400">Refund Policy</Link></li>
+              <li><Link href="/grievance-redressal" className="hover:text-teal-400">Grievance Redressal</Link></li>
               <li><Link href="/sitemap.xml" className="hover:text-teal-400">XML Sitemap</Link></li>
             </ul>
           </div>

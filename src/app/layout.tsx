@@ -5,6 +5,8 @@ import { Providers } from "@/components/providers";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { PwaRegister } from "@/components/pwa-register";
+import { CookieConsentBanner } from "@/components/compliance/cookie-consent-banner";
+import { LegalReacceptBanner } from "@/components/compliance/legal-reaccept-banner";
 import { getBaseUrl } from "@/lib/utils";
 
 const geistSans = Geist({
@@ -134,10 +136,12 @@ export default function RootLayout({
         <Providers>
           <PwaRegister />
           <Navbar />
+          <LegalReacceptBanner />
           <main id="main-content" className="flex-1">
             {children}
           </main>
           <Footer />
+          <CookieConsentBanner />
         </Providers>
       </body>
     </html>

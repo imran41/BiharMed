@@ -5,6 +5,10 @@ import { X, CheckCircle2, AlertCircle, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SlotPicker } from "./slot-picker";
+import {
+  DpdpConsentBlock,
+  DpdpConsentState,
+} from "@/components/compliance/dpdp-consent-block";
 
 interface EnquiryModalProps {
   businessId: string;
@@ -41,6 +45,14 @@ export function EnquiryModal({
   const [bookingId, setBookingId] = useState("");
   const [clinicWhatsapp, setClinicWhatsapp] = useState("");
   const [error, setError] = useState("");
+  const [consents, setConsents] = useState<DpdpConsentState>({
+    bookingConsent: false,
+    remindersConsent: false,
+    marketingConsent: false,
+    isMinor: false,
+    guardianName: "",
+    language: "en",
+  });
 
   useEffect(() => {
     if (isOpen) {
@@ -68,6 +80,14 @@ export function EnquiryModal({
         return;
       }
     }
+    if (!consents.bookingConsent) {
+      setError("Please accept the required booking consent.");
+      return;
+    }
+    if (consents.isMinor && !consents.guardianName.trim()) {
+      setError("Parent / legal guardian name is required for patients under 18.");
+      return;
+    }
     setLoading(true);
     try {
       const preferredDate =
@@ -91,6 +111,7 @@ export function EnquiryModal({
           enquiryType,
           message: finalMessage,
           preferredDate,
+          consents,
         }),
       });
       const data = await res.json();
@@ -235,16 +256,19 @@ export function EnquiryModal({
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Message *</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">
+                Reason / Note (Optional)
+              </label>
               <textarea
-                required
                 rows={2}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Describe the health service, doctor, or symptoms..."
+                placeholder="Optional — Do not enter detailed medical information, diagnosis, or Aadhaar."
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
               />
             </div>
+
+            <DpdpConsentBlock value={consents} onChange={setConsents} mode="booking" />
 
             <Button type="submit" variant="teal" className="w-full" disabled={loading}>
               {loading

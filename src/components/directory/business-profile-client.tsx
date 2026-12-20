@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SlotPicker } from "./slot-picker";
+import {
+  DpdpConsentBlock,
+  DpdpConsentState,
+} from "@/components/compliance/dpdp-consent-block";
 import { EnquiryModal } from "./enquiry-modal";
 
 export function DoctorBookButton({
@@ -120,6 +124,14 @@ export function ProfileEnquiryForm({
   const [bookingId, setBookingId] = useState("");
   const [clinicWhatsapp, setClinicWhatsapp] = useState("");
   const [error, setError] = useState("");
+  const [consents, setConsents] = useState<DpdpConsentState>({
+    bookingConsent: false,
+    remindersConsent: false,
+    marketingConsent: false,
+    isMinor: false,
+    guardianName: "",
+    language: "en",
+  });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -134,6 +146,14 @@ export function ProfileEnquiryForm({
         return;
       }
     }
+    if (!consents.bookingConsent) {
+      setError("Please accept the required booking consent.");
+      return;
+    }
+    if (consents.isMinor && !consents.guardianName.trim()) {
+      setError("Parent / legal guardian name is required for patients under 18.");
+      return;
+    }
     setLoading(true);
     try {
       const preferredDate =
@@ -142,8 +162,8 @@ export function ProfileEnquiryForm({
           : undefined;
       const finalMessage =
         enquiryType === "APPOINTMENT" && selectedSlot
-          ? `[Slot: ${selectedDate} ${selectedSlot}] ${message}`
-          : message;
+          ? `[Slot: ${selectedDate} ${selectedSlot}] ${message || "Appointment booking"}`
+          : message || "General enquiry";
 
       const res = await fetch("/api/enquiries", {
         method: "POST",
@@ -156,6 +176,7 @@ export function ProfileEnquiryForm({
           enquiryType,
           message: finalMessage,
           preferredDate,
+          consents,
         }),
       });
       const data = await res.json();
@@ -273,13 +294,13 @@ export function ProfileEnquiryForm({
             />
           )}
           <textarea
-            required
-            rows={3}
-            placeholder="Your message or query *"
+            rows={2}
+            placeholder="Reason (optional — do not enter detailed medical information or Aadhaar)"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
+          <DpdpConsentBlock value={consents} onChange={setConsents} mode="booking" />
           <Button type="submit" variant="teal" className="w-full" disabled={loading}>
             <Send className="h-4 w-4" />
             {loading
