@@ -58,7 +58,44 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Business not found" }, { status: 404 });
     }
 
+    const slotDate =
+      parsed.data.enquiryType === "APPOINTMENT" && parsed.data.preferredDate
+        ? new Date(parsed.data.preferredDate)
+        : null;
+
+    if (parsed.data.enquiryType === "APPOINTMENT" && (!slotDate || Number.isNaN(slotDate.getTime()))) {
+      return NextResponse.json(
+        { error: "Please select a valid appointment date and time slot." },
+        { status: 400 }
+      );
+    }
+
     const enquiry = await prisma.$transaction(async (tx) => {
+      const isAppt = parsed.data.enquiryType === "APPOINTMENT";
+
+      if (isAppt && slotDate) {
+        // Advisory lock on (businessId, slotISO) prevents concurrent double-booking
+        const lockKey = `${business.id}:${slotDate.toISOString()}`;
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
+
+        const existingSlot = await tx.enquiry.findFirst({
+          where: {
+            businessId: business.id,
+            enquiryType: "APPOINTMENT",
+            preferredDate: slotDate,
+            status: { notIn: ["CLOSED", "SPAM"] },
+            appointmentStatus: {
+              notIn: ["CANCELLED_BY_PATIENT", "CANCELLED_BY_DOCTOR", "REJECTED"],
+            },
+          },
+          select: { id: true },
+        });
+
+        if (existingSlot) {
+          throw new Error("SLOT_ALREADY_BOOKED");
+        }
+      }
+
       let shortId = generateAlphanumericCode(5);
       for (let attempt = 0; attempt < 10; attempt++) {
         const clash = await tx.enquiry.findUnique({ where: { id: shortId }, select: { id: true } });
@@ -66,7 +103,6 @@ export async function POST(req: Request) {
         shortId = generateAlphanumericCode(5);
       }
 
-      const isAppt = parsed.data.enquiryType === "APPOINTMENT";
       const created = await tx.enquiry.create({
         data: {
           id: shortId,
@@ -80,9 +116,7 @@ export async function POST(req: Request) {
           interactionType: "FORM",
           source: parsed.data.source ? sanitizeText(parsed.data.source) : "WEBSITE",
           message: sanitizeText(parsed.data.message),
-          preferredDate: parsed.data.preferredDate
-            ? new Date(parsed.data.preferredDate)
-            : null,
+          preferredDate: slotDate,
           appointmentStatus: isAppt ? "PENDING_CONFIRMATION" : null,
         },
       });
@@ -138,6 +172,12 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (err) {
+    if (err instanceof Error && err.message === "SLOT_ALREADY_BOOKED") {
+      return NextResponse.json(
+        { error: "This time slot was just booked by another patient. Please pick another slot." },
+        { status: 409 }
+      );
+    }
     console.error("Enquiry create error:", err);
     return NextResponse.json({ error: "Failed to submit enquiry" }, { status: 500 });
   }
