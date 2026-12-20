@@ -19,12 +19,14 @@ export async function generateMetadata({
   const getStr = (k: string) => (typeof sp[k] === "string" ? sp[k] : undefined);
   const q = getStr("q");
   const category = getStr("category");
+  const state = getStr("state");
   const city = getStr("city");
   const pinCode = getStr("pinCode");
   const page = Number(getStr("page") || 1);
 
   const hasComplexFilters = Boolean(
     getStr("businessType") ||
+      getStr("state") ||
       getStr("locality") ||
       getStr("pinCode") ||
       getStr("minRating") ||
@@ -44,8 +46,9 @@ export async function generateMetadata({
   else parts.push("Doctors, Clinics & Hospitals");
 
   if (city) parts.push(`in ${city}`);
+  else if (state) parts.push(`in ${state}`);
   else if (pinCode) parts.push(`near PIN ${pinCode}`);
-  else parts.push("in Bihar");
+  else parts.push("across India");
 
   const title = parts.join(" ");
   const description = `Compare verified ${parts.join(" ")} on BiharMed. Check consultation fees, ratings, timings, and book 5-minute appointments.`;
@@ -84,6 +87,7 @@ export default async function SearchPage({
   const q = getStr("q");
   const category = getStr("category");
   const businessType = getStr("businessType");
+  const state = getStr("state");
   const city = getStr("city");
   const locality = getStr("locality");
   const pinCode = getStr("pinCode");
@@ -109,6 +113,7 @@ export default async function SearchPage({
       q,
       category,
       businessType,
+      state,
       city,
       locality,
       pinCode,
@@ -170,13 +175,13 @@ export default async function SearchPage({
         <div className="lg:col-span-3 space-y-4">
           <AutoLocateNearest
             hasCoords={lat !== undefined && lng !== undefined}
-            hasManualLocation={Boolean(city || locality || pinCode)}
+            hasManualLocation={Boolean(state || city || locality || pinCode)}
           />
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
             <div>
               <h1 className="text-base font-bold text-[#28328C]">
                 {q || (category ? category.replace(/-/g, " ") : "Doctors, Clinics & Hospitals")}
-                {city ? ` in ${city}` : " in Bihar"}
+                {city ? ` in ${city}` : state ? ` in ${state}` : ""}
               </h1>
               <p className="text-xs text-slate-600">
                 Showing <strong className="text-slate-900">{results.total}</strong> verified listings

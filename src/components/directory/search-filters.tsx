@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BIHAR_DISTRICTS } from "@/lib/utils";
+import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
 
 interface CategoryOption {
   slug: string;
@@ -24,6 +25,7 @@ export function SearchFiltersSidebar({
 
   const currentCategory = searchParams.get("category") || "";
   const currentBusinessType = searchParams.get("businessType") || "";
+  const currentState = searchParams.get("state") || "";
   const currentCity = searchParams.get("city") || "";
   const currentMinRating = searchParams.get("minRating") || "";
   const currentVerified = searchParams.get("verified") === "true";
@@ -41,6 +43,22 @@ export function SearchFiltersSidebar({
     params.delete("page");
     router.push(`/search?${params.toString()}`);
   }
+
+  function handleStateChange(nextState: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (!nextState) {
+      params.delete("state");
+    } else {
+      params.set("state", nextState);
+    }
+    params.delete("city");
+    params.delete("page");
+    router.push(`/search?${params.toString()}`);
+  }
+
+  const districtOptions = currentState
+    ? INDIA_DISTRICTS_BY_STATE[currentState] || []
+    : Array.from(new Set([...cities, ...BIHAR_DISTRICTS])).sort();
 
   function resetAll() {
     router.push("/search");
@@ -104,18 +122,37 @@ export function SearchFiltersSidebar({
         </select>
       </div>
 
-      {/* Bihar District */}
+      {/* State */}
       <div>
         <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
-          Bihar District
+          State
+        </label>
+        <select
+          value={currentState}
+          onChange={(e) => handleStateChange(e.target.value)}
+          className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-800"
+        >
+          <option value="">All States</option>
+          {INDIA_STATES.map((st) => (
+            <option key={st} value={st}>
+              {st}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* District */}
+      <div>
+        <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+          District
         </label>
         <select
           value={currentCity}
           onChange={(e) => updateParam("city", e.target.value)}
           className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-800"
         >
-          <option value="">All Bihar Districts</option>
-          {BIHAR_DISTRICTS.map((d) => (
+          <option value="">All Districts</option>
+          {districtOptions.map((d) => (
             <option key={d} value={d}>
               {d}
             </option>

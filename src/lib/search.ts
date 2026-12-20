@@ -6,6 +6,7 @@ export interface SearchFilters {
   q?: string;
   category?: string;
   businessType?: string;
+  state?: string;
   city?: string;
   locality?: string;
   pinCode?: string;
@@ -88,9 +89,21 @@ export async function searchBusinesses(filters: SearchFilters) {
     }
   }
 
-  if (filters.city) {
+  if (filters.state) {
     andConditions.push({
-      location: { city: { contains: filters.city.trim(), mode: "insensitive" } },
+      location: { state: { equals: filters.state.trim(), mode: "insensitive" } },
+    });
+  }
+
+  if (filters.city) {
+    const c = filters.city.trim();
+    andConditions.push({
+      location: {
+        OR: [
+          { city: { contains: c, mode: "insensitive" } },
+          { area: { contains: c, mode: "insensitive" } },
+        ],
+      },
     });
   }
 
