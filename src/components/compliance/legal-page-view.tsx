@@ -1,35 +1,22 @@
-// [DRAFT - needs lawyer review]
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
 
 export function LegalPageView({
   title,
   version,
   updatedAt,
-  isDraft,
   content,
   extra,
 }: {
   title: string;
   version: string;
   updatedAt: Date | string;
-  isDraft: boolean;
+  isDraft?: boolean;
   content: string;
   extra?: React.ReactNode;
 }) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-10 space-y-6">
-        {isDraft && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <div>
-              <strong>[DRAFT - needs lawyer review]:</strong> This document is a draft
-              compliance template for technical readiness and should be reviewed by legal
-              counsel before production launch.
-            </div>
-          </div>
-        )}
 
         <div className="border-b border-slate-100 pb-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#14BEF0]">

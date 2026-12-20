@@ -8,8 +8,8 @@ import { FileCheck2 } from "lucide-react";
 export function LegalReacceptBanner() {
   const { status } = useSession();
   const [visible, setVisible] = useState(false);
-  const [privacyVersion, setPrivacyVersion] = useState("1.0-draft");
-  const [termsVersion, setTermsVersion] = useState("1.0-draft");
+  const [privacyVersion, setPrivacyVersion] = useState("1.0");
+  const [termsVersion, setTermsVersion] = useState("1.0");
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -23,8 +23,8 @@ export function LegalReacceptBanner() {
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!cancelled && data?.needsReaccept) {
-          setPrivacyVersion(data.privacyVersion || "1.0-draft");
-          setTermsVersion(data.termsVersion || "1.0-draft");
+          setPrivacyVersion(data.privacyVersion || "1.0");
+          setTermsVersion(data.termsVersion || "1.0");
           setVisible(true);
         }
       })
@@ -67,7 +67,7 @@ export function LegalReacceptBanner() {
             <Link href="/terms" className="font-semibold underline">
               Terms of Use (v{termsVersion})
             </Link>{" "}
-            have been updated [DRAFT - needs lawyer review]. Please review and confirm to continue.
+            have been updated. Please review and confirm to continue.
           </p>
         </div>
         <div className="flex items-center gap-2">

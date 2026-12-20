@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle } from "lucide-react";
 
-// [DRAFT - needs lawyer review]
 export const metadata: Metadata = {
   title: "Listing Content Policy",
   description:
@@ -54,16 +53,6 @@ const ALLOWED = [
 export default function ContentPolicyPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 space-y-6">
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 flex items-start gap-3">
-        <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700 mt-0.5" />
-        <div>
-          <p className="font-semibold">[DRAFT - needs lawyer review]</p>
-          <p className="text-xs text-amber-800 mt-0.5">
-            This listing content policy is a draft prepared for legal review prior to final publication.
-          </p>
-        </div>
-      </div>
-
       <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <header className="border-b border-slate-100 pb-4">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#28328C]">

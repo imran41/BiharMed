@@ -13,8 +13,8 @@ async function getCurrentLegalVersion(): Promise<{
     select: { slug: true, version: true },
   });
   const map = new Map(docs.map((d) => [d.slug, d.version]));
-  const privacyVersion = map.get("privacy") || "1.0-draft";
-  const termsVersion = map.get("terms") || "1.0-draft";
+  const privacyVersion = map.get("privacy") || "1.0";
+  const termsVersion = map.get("terms") || "1.0";
   return {
     currentVersion: `privacy:${privacyVersion}|terms:${termsVersion}`,
     privacyVersion,

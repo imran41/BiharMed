@@ -1,7 +1,6 @@
-// [DRAFT - needs lawyer review]
 import { prisma } from "@/lib/prisma";
 
-export const DPDP_CONSENT_TEXT_VERSION = "1.0-draft";
+export const DPDP_CONSENT_TEXT_VERSION = "1.0";
 
 export interface LegalDraftDefault {
   slug: string;
@@ -15,11 +14,9 @@ export const DEFAULT_LEGAL_DRAFTS: Record<string, LegalDraftDefault> = {
   privacy: {
     slug: "privacy",
     title: "Privacy Policy",
-    version: "1.0-draft",
-    isDraft: true,
-    content: `[DRAFT - needs lawyer review]
-
-1. Information We Collect
+    version: "1.0",
+    isDraft: false,
+    content: `1. Information We Collect
 We collect only the minimum information needed to connect patients with healthcare providers:
 - Patient / User Details: Name, mobile number, optional email address, and optional short booking reason (do not enter medical history, diagnoses, or Aadhaar).
 - Doctor / Clinic Details: Name, clinic/hospital address, contact number, medical registration number, and schedule timings.
@@ -36,11 +33,9 @@ You can view your stored data, withdraw consent for any purpose, download your d
   terms: {
     slug: "terms",
     title: "Terms of Use",
-    version: "1.0-draft",
-    isDraft: true,
-    content: `[DRAFT - needs lawyer review]
-
-1. Platform Role
+    version: "1.0",
+    isDraft: false,
+    content: `1. Platform Role
 BiharMed is a local healthcare discovery directory connecting patients with doctors, clinics, hospitals, diagnostic centres, and pharmacies. BiharMed does not provide medical advice, diagnosis, or emergency care.
 
 2. User Responsibilities
@@ -54,11 +49,9 @@ Doctors and healthcare businesses are solely responsible for maintaining valid m
   "medical-disclaimer": {
     slug: "medical-disclaimer",
     title: "Medical Disclaimer",
-    version: "1.0-draft",
-    isDraft: true,
-    content: `[DRAFT - needs lawyer review]
-
-1. Not Medical Advice
+    version: "1.0",
+    isDraft: false,
+    content: `1. Not Medical Advice
 Information listed on BiharMed (including doctor profiles, specialties, consultation fees, and user reviews) is for general discovery and informational purposes only and does not constitute medical advice, diagnosis, or treatment.
 
 2. Emergency Notice
@@ -70,11 +63,9 @@ Doctors, clinics, and diagnostic centres listed on BiharMed are independent prac
   "refund-policy": {
     slug: "refund-policy",
     title: "Refund & Cancellation Policy",
-    version: "1.0-draft",
-    isDraft: true,
-    content: `[DRAFT - needs lawyer review]
-
-1. Patient Appointment Bookings
+    version: "1.0",
+    isDraft: false,
+    content: `1. Patient Appointment Bookings
 Booking an appointment slot on BiharMed is currently free for patients. Patients may cancel or reschedule slots directly from My Appointments (/my-appointments). Any consultation fee is paid directly to the clinic/doctor as per their clinic policy.
 
 2. Healthcare Business Subscriptions (Future / When Enabled)
@@ -83,11 +74,9 @@ When paid listing or promotional packages are enabled in the future, subscriptio
   "grievance-redressal": {
     slug: "grievance-redressal",
     title: "Grievance Redressal Policy",
-    version: "1.0-draft",
-    isDraft: true,
-    content: `[DRAFT - needs lawyer review]
-
-1. How to Raise a Privacy or Platform Grievance
+    version: "1.0",
+    isDraft: false,
+    content: `1. How to Raise a Privacy or Platform Grievance
 If you have concerns regarding personal data, consent withdrawal, data deletion, or inaccurate listings, you may contact our designated Grievance Officer listed below or use your Privacy & Data dashboard (/privacy-data).
 
 2. Resolution Process
