@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
 import { sanitizeText } from "@/lib/security";
 import { parseGoogleMapsCoords, slugify } from "@/lib/utils";
+import { normalizeBlocklist, scanTextForBlockedPhrases } from "@/lib/content-moderation";
 
 export async function PATCH(
   req: Request,
@@ -33,6 +34,13 @@ export async function PATCH(
   const body = await req.json();
 
   if (body.action === "ADD_SERVICE") {
+    const cfg = await prisma.platformConfig.findUnique({
+      where: { id: "global" },
+      select: { contentBlocklist: true },
+    });
+    const blocklist = normalizeBlocklist(cfg?.contentBlocklist);
+    const scan = scanTextForBlockedPhrases([body.name, body.description], blocklist);
+
     const service = await prisma.businessService.create({
       data: {
         businessId: id,
@@ -42,7 +50,39 @@ export async function PATCH(
         priceMax: body.priceMax ? Number(body.priceMax) : null,
       },
     });
-    return NextResponse.json({ service }, { status: 201 });
+
+    if (scan.flagged) {
+      await prisma.business.update({
+        where: { id },
+        data: {
+          status: "NEEDS_REVIEW",
+          flaggedPhrases: scan.matches,
+          moderationReason: `Service flagged restricted phrase(s): ${scan.matches.join(", ")}`,
+          activities: {
+            create: {
+              actionType: "CONTENT_FLAGGED",
+              previousStatus: business.status,
+              newStatus: "NEEDS_REVIEW",
+              description: `Service "${sanitizeText(body.name)}" flagged phrase(s): ${scan.matches.join(", ")}`,
+              actorId: authCheck.session.user.id,
+              actorName: authCheck.session.user.name || authCheck.session.user.email || "User",
+            },
+          },
+        },
+      });
+    }
+
+    return NextResponse.json(
+      {
+        service,
+        contentFlagged: scan.flagged,
+        flaggedPhrases: scan.matches,
+        warningMessage: scan.flagged
+          ? `Service saved, but your listing was moved to NEEDS_REVIEW due to restricted phrase(s): ${scan.matches.join(", ")}.`
+          : null,
+      },
+      { status: 201 }
+    );
   }
 
   if (body.action === "ADD_DOCTOR") {
@@ -207,6 +247,13 @@ export async function PATCH(
     }
   }
 
+  const cfg = await prisma.platformConfig.findUnique({
+    where: { id: "global" },
+    select: { contentBlocklist: true },
+  });
+  const blocklist = normalizeBlocklist(cfg?.contentBlocklist);
+  const scan = scanTextForBlockedPhrases([body.name, body.description], blocklist);
+
   // Standard profile fields update
   const updated = await prisma.business.update({
     where: { id },
@@ -227,8 +274,32 @@ export async function PATCH(
       ...(body.consultationFeeMax !== undefined
         ? { consultationFeeMax: Number(body.consultationFeeMax) }
         : {}),
+      ...(scan.flagged
+        ? {
+            status: "NEEDS_REVIEW",
+            flaggedPhrases: scan.matches,
+            moderationReason: `Flagged restricted phrase(s): ${scan.matches.join(", ")}`,
+            activities: {
+              create: {
+                actionType: "CONTENT_FLAGGED",
+                previousStatus: business.status,
+                newStatus: "NEEDS_REVIEW",
+                description: `Profile edit flagged phrase(s): ${scan.matches.join(", ")}`,
+                actorId: authCheck.session.user.id,
+                actorName: authCheck.session.user.name || authCheck.session.user.email || "User",
+              },
+            },
+          }
+        : {}),
     },
   });
 
-  return NextResponse.json({ business: updated });
+  return NextResponse.json({
+    business: updated,
+    contentFlagged: scan.flagged,
+    flaggedPhrases: scan.matches,
+    warningMessage: scan.flagged
+      ? `Listing saved as NEEDS_REVIEW due to restricted phrase(s): ${scan.matches.join(", ")}.`
+      : null,
+  });
 }

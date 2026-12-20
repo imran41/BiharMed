@@ -58,34 +58,16 @@ export async function POST(req: Request) {
       },
     });
 
-    const review = await prisma.$transaction(async (tx) => {
-      const created = await tx.review.create({
-        data: {
-          businessId: parsed.data.businessId,
-          userId: session.user.id,
-          rating: parsed.data.rating,
-          title: parsed.data.title ? sanitizeText(parsed.data.title) : null,
-          comment: sanitizeText(parsed.data.comment),
-          isVerifiedInteraction: Boolean(priorEnquiry),
-          status: "PUBLISHED",
-        },
-      });
-
-      const stats = await tx.review.aggregate({
-        where: { businessId: parsed.data.businessId, status: "PUBLISHED" },
-        _avg: { rating: true },
-        _count: { rating: true },
-      });
-
-      await tx.business.update({
-        where: { id: parsed.data.businessId },
-        data: {
-          averageRating: Math.round((stats._avg.rating || 0) * 10) / 10,
-          totalReviews: stats._count.rating,
-        },
-      });
-
-      return created;
+    const review = await prisma.review.create({
+      data: {
+        businessId: parsed.data.businessId,
+        userId: session.user.id,
+        rating: parsed.data.rating,
+        title: parsed.data.title ? sanitizeText(parsed.data.title) : null,
+        comment: sanitizeText(parsed.data.comment),
+        isVerifiedInteraction: Boolean(priorEnquiry),
+        status: "PENDING",
+      },
     });
 
     return NextResponse.json({ review }, { status: 201 });

@@ -22,6 +22,7 @@ import {
   ReviewsSection,
   DoctorBookButton,
 } from "@/components/directory/business-profile-client";
+import { ReportListingModal } from "@/components/directory/report-listing-modal";
 
 export const dynamic = "force-dynamic";
 
@@ -298,6 +299,8 @@ export default async function BusinessProfilePage({
                   </Badge>
                 )}
                 {business.isSponsored && <Badge variant="warning">Sponsored</Badge>}
+                {business.isFeatured && <Badge variant="default">Featured</Badge>}
+                <ReportListingModal businessId={business.id} businessName={business.name} />
               </div>
 
               <h1 className="mt-2 text-2xl font-extrabold text-[#28328C] sm:text-3xl">

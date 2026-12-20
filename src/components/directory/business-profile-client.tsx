@@ -358,22 +358,11 @@ export function ReviewsSection({
       if (!res.ok) {
         setError(data.error || "Could not submit review");
       } else {
-        setSuccessMsg("Thank you! Your review has been published.");
+        setSuccessMsg(
+          "Thank you! Your clinic experience review has been submitted for moderation and will appear once approved."
+        );
         setTitle("");
         setComment("");
-        setReviews((prev) => [
-          {
-            id: data.review.id,
-            rating: data.review.rating,
-            title: data.review.title,
-            comment: data.review.comment,
-            isVerifiedInteraction: data.review.isVerifiedInteraction,
-            createdAt: new Date().toISOString(),
-            user: { name: "You" },
-            response: null,
-          },
-          ...prev,
-        ]);
       }
     } catch {
       setError("Network error");
@@ -402,7 +391,11 @@ export function ReviewsSection({
           onSubmit={handleSubmitReview}
           className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
         >
-          <h4 className="text-sm font-bold text-slate-900">Write a Review</h4>
+          <h4 className="text-sm font-bold text-slate-900">Share Clinic Experience</h4>
+          <p className="text-xs text-slate-500">
+            Reviews are moderated and limited to clinic experience (wait time, staff behaviour, cleanliness).
+            Please do not post treatment outcome claims or medical testimonials.
+          </p>
           {error && <p className="text-xs text-red-600">{error}</p>}
           {successMsg && <p className="text-xs text-emerald-700">{successMsg}</p>}
           <div className="flex items-center gap-2">
@@ -431,7 +424,7 @@ export function ReviewsSection({
             required
             minLength={10}
             rows={3}
-            placeholder="Share your experience..."
+            placeholder="Share your experience (wait time, staff behaviour, cleanliness)..."
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"

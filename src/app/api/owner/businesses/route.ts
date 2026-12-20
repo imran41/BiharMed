@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth";
 import { logAudit, sanitizeText } from "@/lib/security";
 import { slugify, parseGoogleMapsCoords } from "@/lib/utils";
 import { getPlatformSubscriptionState } from "@/lib/subscriptions";
+import { normalizeBlocklist, scanTextForBlockedPhrases } from "@/lib/content-moderation";
 import { BusinessType } from "@prisma/client";
 
 const createBusinessSchema = z.object({
@@ -188,10 +189,28 @@ export async function POST(req: Request) {
       );
     }
 
-    const cat = await prisma.businessCategory.findUnique({
-      where: { id: parsed.data.categoryId },
-      select: { name: true },
-    });
+    const [cat, platformCfg] = await Promise.all([
+      prisma.businessCategory.findUnique({
+        where: { id: parsed.data.categoryId },
+        select: { name: true },
+      }),
+      prisma.platformConfig.findUnique({
+        where: { id: "global" },
+        select: { contentBlocklist: true },
+      }),
+    ]);
+
+    const blocklist = normalizeBlocklist(platformCfg?.contentBlocklist);
+    const contentScan = scanTextForBlockedPhrases(
+      [parsed.data.name, parsed.data.description],
+      blocklist
+    );
+
+    const initialStatus = contentScan.flagged
+      ? "NEEDS_REVIEW"
+      : authCheck.session.user.role === "ADMIN" && parsed.data.autoApprove
+        ? "APPROVED"
+        : "PENDING";
 
     const business = await prisma.business.create({
       data: {
@@ -214,12 +233,15 @@ export async function POST(req: Request) {
         longitude,
         consultationFeeMin: parsed.data.consultationFeeMin ?? null,
         consultationFeeMax: parsed.data.consultationFeeMax ?? null,
-        status:
-          authCheck.session.user.role === "ADMIN" && parsed.data.autoApprove
-            ? "APPROVED"
-            : "PENDING",
+        status: initialStatus,
+        flaggedPhrases: contentScan.flagged ? contentScan.matches : undefined,
+        moderationReason: contentScan.flagged
+          ? `Flagged restricted phrase(s): ${contentScan.matches.join(", ")}`
+          : null,
         isVerified:
-          authCheck.session.user.role === "ADMIN" && Boolean(parsed.data.autoApprove),
+          !contentScan.flagged &&
+          authCheck.session.user.role === "ADMIN" &&
+          Boolean(parsed.data.autoApprove),
         ...(parsed.data.businessType === "DOCTOR"
           ? {
               doctors: {
@@ -256,12 +278,11 @@ export async function POST(req: Request) {
               actorName: authCheck.session.user.name || authCheck.session.user.email || "User",
             },
             {
-              actionType: "LISTING_SUBMITTED",
-              newStatus:
-                authCheck.session.user.role === "ADMIN" && parsed.data.autoApprove
-                  ? "APPROVED"
-                  : "PENDING",
-              description: "Listing submitted for verification and approval.",
+              actionType: contentScan.flagged ? "CONTENT_FLAGGED" : "LISTING_SUBMITTED",
+              newStatus: initialStatus,
+              description: contentScan.flagged
+                ? `Saved as NEEDS_REVIEW due to flagged phrase(s): ${contentScan.matches.join(", ")}`
+                : "Listing submitted for verification and approval.",
               actorId: authCheck.session.user.id,
               actorName: authCheck.session.user.name || authCheck.session.user.email || "User",
             },
@@ -275,10 +296,20 @@ export async function POST(req: Request) {
       action: "BUSINESS_CREATED",
       entityType: "BUSINESS",
       entityId: business.id,
-      details: { name: business.name },
+      details: { name: business.name, contentFlagged: contentScan.flagged },
     });
 
-    return NextResponse.json({ business }, { status: 201 });
+    return NextResponse.json(
+      {
+        business,
+        contentFlagged: contentScan.flagged,
+        flaggedPhrases: contentScan.matches,
+        warningMessage: contentScan.flagged
+          ? `Your listing was saved as NEEDS_REVIEW because it contains restricted phrase(s): ${contentScan.matches.join(", ")}. Please edit or wait for admin review.`
+          : null,
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Create business error:", err);
     return NextResponse.json({ error: "Failed to create listing" }, { status: 500 });

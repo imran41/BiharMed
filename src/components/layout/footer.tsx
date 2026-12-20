@@ -58,6 +58,7 @@ export function Footer() {
               <li><Link href="/privacy" className="hover:text-teal-400">Privacy Policy</Link></li>
               <li><Link href="/medical-disclaimer" className="hover:text-teal-400">Medical Disclaimer</Link></li>
               <li><Link href="/refund-policy" className="hover:text-teal-400">Refund Policy</Link></li>
+              <li><Link href="/content-policy" className="hover:text-teal-400">Listing Content Policy</Link></li>
               <li><Link href="/grievance-redressal" className="hover:text-teal-400">Grievance Redressal</Link></li>
               <li><Link href="/sitemap.xml" className="hover:text-teal-400">XML Sitemap</Link></li>
             </ul>

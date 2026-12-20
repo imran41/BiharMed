@@ -44,6 +44,8 @@ interface OwnerBusiness {
   slug: string;
   businessType: string;
   status: string;
+  flaggedPhrases?: string[] | null;
+  moderationReason?: string | null;
   isVerified: boolean;
   isFeatured: boolean;
   isSponsored: boolean;
@@ -209,7 +211,11 @@ export function OwnerDashboardClient({
     if (!res.ok) {
       notify(data.error || "Failed to create listing");
     } else {
-      notify("Listing submitted! Pending admin verification.");
+      notify(
+        data.contentFlagged && data.warningMessage
+          ? data.warningMessage
+          : "Listing submitted! Pending admin verification."
+      );
       setShowCreate(false);
       setNewName("");
       setNewDesc("");
@@ -227,11 +233,11 @@ export function OwnerDashboardClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    const d = await res.json();
     if (res.ok) {
-      notify(successMsg);
+      notify(d.contentFlagged && d.warningMessage ? d.warningMessage : successMsg);
       loadDashboard();
     } else {
-      const d = await res.json();
       notify(d.error || "Action failed");
     }
   }
@@ -519,7 +525,7 @@ export function OwnerDashboardClient({
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={b.status === "APPROVED" ? "success" : b.status === "PENDING" ? "warning" : "destructive"}>
+                            <Badge variant={b.status === "APPROVED" ? "success" : b.status === "PENDING" || b.status === "NEEDS_REVIEW" ? "warning" : "destructive"}>
                               {b.status}
                             </Badge>
                             <Badge variant="teal">{b.category.name}</Badge>
@@ -530,6 +536,20 @@ export function OwnerDashboardClient({
                           </div>
                           <h3 className="mt-2 text-lg font-bold text-slate-900">{b.name}</h3>
                           <p className="text-xs text-slate-500">{b.location.locality}, {b.location.city} • {b.phone}</p>
+                          {b.status === "NEEDS_REVIEW" && (
+                            <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-2.5 text-xs text-amber-900">
+                              <p className="font-semibold">Needs Moderation Review</p>
+                              <p className="mt-0.5">
+                                {b.moderationReason || "Your listing was flagged by our automated content policy check."}
+                                {Array.isArray(b.flaggedPhrases) && b.flaggedPhrases.length > 0 && (
+                                  <> Flagged phrase(s): <strong>{b.flaggedPhrases.join(", ")}</strong>.</>
+                                )}
+                              </p>
+                              <Link href="/content-policy" className="mt-1 inline-block font-semibold underline">
+                                View Listing Content Policy
+                              </Link>
+                            </div>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap gap-2">
