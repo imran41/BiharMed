@@ -80,7 +80,7 @@ export default function AboutPage() {
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-blue-100 sm:text-base">
           BiharMed is a local healthcare business discovery platform built specifically for Bihar.
           We help patients and families across all 38 districts find, compare, call, WhatsApp, and
-          book 5-minute consultation slots with trusted doctors, clinics, hospitals, diagnostic
+          book consultation slots with trusted doctors, clinics, hospitals, diagnostic
           centres, pathology labs, and pharmacies near them.
         </p>
       </section>
@@ -104,7 +104,7 @@ export default function AboutPage() {
             <h2 className="text-base font-bold text-[#28328C]">Direct Contact &amp; Booking</h2>
             <p className="text-sm text-slate-600">
               Call clinics directly, message on WhatsApp, check Google Maps directions, or book
-              5-minute appointment slots with instant booking confirmation.
+              online appointment slots with instant booking confirmation.
             </p>
           </CardContent>
         </Card>
@@ -135,7 +135,7 @@ export default function AboutPage() {
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-              Book 5-minute clinic slots and track them under My Appointments.
+              Book clinic appointment slots and track them under My Appointments.
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
@@ -156,7 +156,7 @@ export default function AboutPage() {
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#14BEF0]" />
-              Receive patient enquiries, WhatsApp leads, and 5-minute slot requests directly.
+              Receive patient enquiries, WhatsApp leads, and appointment slot requests directly.
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#14BEF0]" />

@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     siteName: "BiharMed",
     title: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
     description:
-      "Discover verified doctors, clinics, hospitals, diagnostic centres, and pharmacies across Bihar. Book 5-minute slots or enquire directly.",
+      "Discover verified doctors, clinics, hospitals, diagnostic centres, and pharmacies across Bihar. Book appointment slots or enquire directly.",
     url: baseUrl,
     images: [
       {

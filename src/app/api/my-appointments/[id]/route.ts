@@ -58,7 +58,7 @@ export async function PATCH(
         appointmentStatus: "RESCHEDULED",
         statusChangedAt: new Date(),
         message: body.slotLabel
-          ? `[Rescheduled Slot: ${body.slotLabel} (5-min)] ${existing.message.replace(/^\[.*?\]\s*/, "")}`
+          ? `[Rescheduled Slot: ${body.slotLabel}] ${existing.message.replace(/^\[.*?\]\s*/, "")}`
           : existing.message,
       },
     });

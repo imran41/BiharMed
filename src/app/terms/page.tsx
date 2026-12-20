@@ -34,7 +34,7 @@ export default function TermsPage() {
         <section className="space-y-2 text-sm leading-relaxed text-slate-700">
           <h2 className="text-lg font-bold text-slate-900">2. User &amp; Customer Responsibilities</h2>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Provide accurate contact details when submitting enquiries, callback requests, or 5-minute appointment slot requests.</li>
+            <li>Provide accurate contact details when submitting enquiries, callback requests, or appointment slot requests.</li>
             <li>Submit honest, respectful, and first-hand reviews. Duplicate, spam, or defamatory reviews may be moderated or removed.</li>
             <li>Do not attempt to bypass rate limits, authentication checks, or platform security controls.</li>
           </ul>

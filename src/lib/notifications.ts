@@ -62,13 +62,13 @@ export async function sendBookingAlerts(params: {
 }) {
   const subject =
     params.enquiryType === "APPOINTMENT"
-      ? `New 5-Min Appointment: ${params.customerName} at ${params.businessName}`
+      ? `New Appointment: ${params.customerName} at ${params.businessName}`
       : `New ${params.enquiryType} for ${params.businessName}`;
 
   const bodyText = [
     `Provider: ${params.businessName}`,
     `Patient: ${params.customerName} (${params.customerPhone})`,
-    params.slotLabel ? `Slot: ${params.slotLabel} (5-min)` : null,
+    params.slotLabel ? `Slot: ${params.slotLabel}` : null,
     `Message: ${params.message}`,
   ]
     .filter(Boolean)
@@ -109,7 +109,7 @@ export async function sendAppointmentStatusEmail(params: {
     `Hello ${params.customerName},`,
     ``,
     `Your appointment with ${params.businessName} is now: ${params.statusLabel}.`,
-    params.slotFormatted ? `Scheduled Slot (IST): ${params.slotFormatted} (5-min)` : null,
+    params.slotFormatted ? `Scheduled Slot (IST): ${params.slotFormatted}` : null,
     `Booking ID: ${params.bookingId}`,
     ``,
     `Thank you for using BiharMed.`,

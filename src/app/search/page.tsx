@@ -51,7 +51,7 @@ export async function generateMetadata({
   else parts.push("across India");
 
   const title = parts.join(" ");
-  const description = `Compare verified ${parts.join(" ")} on BiharMed. Check consultation fees, ratings, timings, and book 5-minute appointments.`;
+  const description = `Compare verified ${parts.join(" ")} on BiharMed. Check consultation fees, ratings, timings, and book appointment slots.`;
 
   const canonicalParams = new URLSearchParams();
   if (category) canonicalParams.set("category", category);

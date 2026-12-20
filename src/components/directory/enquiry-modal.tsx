@@ -64,7 +64,7 @@ export function EnquiryModal({
         return;
       }
       if (!selectedDate || !selectedSlot) {
-        setError("Please select a date and a 5-minute appointment slot.");
+        setError("Please select a date and an appointment slot.");
         return;
       }
     }
@@ -77,7 +77,7 @@ export function EnquiryModal({
 
       const finalMessage =
         enquiryType === "APPOINTMENT" && selectedSlot
-          ? `[Slot: ${selectedDate} ${selectedSlot} (5-min)] ${message || "Appointment booking"}`
+          ? `[Slot: ${selectedDate} ${selectedSlot}] ${message || "Appointment booking"}`
           : message;
 
       const res = await fetch("/api/enquiries", {
@@ -119,7 +119,7 @@ export function EnquiryModal({
             <p className="text-xs text-slate-500">
               {doctorName
                 ? `${doctorName} • ${businessName}`
-                : "Send an enquiry, request a callback, or book a 5-minute appointment slot."}
+                : "Send an enquiry, request a callback, or book an appointment slot."}
             </p>
           </div>
           <button
@@ -138,14 +138,14 @@ export function EnquiryModal({
             </h4>
             <p className="text-sm text-slate-600">
               {enquiryType === "APPOINTMENT" && selectedSlot
-                ? `Your 5-minute slot on ${selectedDate} at ${selectedSlot} has been submitted to ${businessName}.`
+                ? `Your appointment slot on ${selectedDate} at ${selectedSlot} has been submitted to ${businessName}.`
                 : `${businessName} has received your request and will contact you shortly.`}
             </p>
             {enquiryType === "APPOINTMENT" && selectedSlot && (
               <div className="pt-2">
                 <a
                   href={`https://wa.me/${clinicWhatsapp ? clinicWhatsapp.replace(/[^0-9]/g, "") : ""}?text=${encodeURIComponent(
-                    `*BiharMed Appointment Confirmation*\nClinic/Doctor: ${businessName}${doctorName ? ` (${doctorName})` : ""}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot} (5-min)\nBooking ID: ${bookingId}`
+                    `*BiharMed Appointment Confirmation*\nClinic/Doctor: ${businessName}${doctorName ? ` (${doctorName})` : ""}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot}\nBooking ID: ${bookingId}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -250,7 +250,7 @@ export function EnquiryModal({
               {loading
                 ? "Submitting..."
                 : enquiryType === "APPOINTMENT"
-                ? "Confirm 5-Min Appointment"
+                ? "Confirm Appointment"
                 : "Submit Request"}
             </Button>
           </form>

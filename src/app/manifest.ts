@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "BiharMed — Healthcare Directory",
     short_name: "BiharMed",
     description:
-      "Search, compare, and book 5-minute appointments with verified doctors, clinics, hospitals, labs, and pharmacies across Bihar.",
+      "Search, compare, and book appointment slots with verified doctors, clinics, hospitals, labs, and pharmacies across Bihar.",
     start_url: "/",
     display: "standalone",
     background_color: "#F5F7FA",

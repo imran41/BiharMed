@@ -29,7 +29,7 @@ export function DoctorBookButton({
         className="mt-3 w-full text-xs"
       >
         <Calendar className="h-3.5 w-3.5" />
-        Book 5-Min Appointment
+        Book Appointment
       </Button>
       <EnquiryModal
         businessId={businessId}
@@ -130,7 +130,7 @@ export function ProfileEnquiryForm({
         return;
       }
       if (!selectedDate || !selectedSlot) {
-        setError("Please select a date and a 5-minute slot.");
+        setError("Please select a date and an appointment slot.");
         return;
       }
     }
@@ -142,7 +142,7 @@ export function ProfileEnquiryForm({
           : undefined;
       const finalMessage =
         enquiryType === "APPOINTMENT" && selectedSlot
-          ? `[Slot: ${selectedDate} ${selectedSlot} (5-min)] ${message}`
+          ? `[Slot: ${selectedDate} ${selectedSlot}] ${message}`
           : message;
 
       const res = await fetch("/api/enquiries", {
@@ -190,7 +190,7 @@ export function ProfileEnquiryForm({
             <div className="pt-1">
               <a
                 href={`https://wa.me/${clinicWhatsapp ? clinicWhatsapp.replace(/[^0-9]/g, "") : ""}?text=${encodeURIComponent(
-                  `*BiharMed Appointment Confirmation*\nClinic/Doctor: ${businessName}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot} (5-min)\nBooking ID: ${bookingId}`
+                  `*BiharMed Appointment Confirmation*\nClinic/Doctor: ${businessName}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot}\nBooking ID: ${bookingId}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -285,7 +285,7 @@ export function ProfileEnquiryForm({
             {loading
               ? "Submitting..."
               : enquiryType === "APPOINTMENT"
-              ? "Book 5-Min Appointment"
+              ? "Book Appointment"
               : "Send Enquiry"}
           </Button>
         </form>

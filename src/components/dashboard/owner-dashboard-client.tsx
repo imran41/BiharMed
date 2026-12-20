@@ -339,7 +339,7 @@ export function OwnerDashboardClient({
         <div>
           <h1 className="text-2xl font-extrabold text-[#28328C]">Doctor Dashboard</h1>
           <p className="text-sm text-slate-600">
-            Manage your doctor profile, 5-minute appointments, enquiries, and reviews.
+            Manage your doctor profile, appointment slots, enquiries, and reviews.
           </p>
         </div>
         <Button variant="teal" onClick={() => { setTab("listings"); setShowCreate(true); }}>

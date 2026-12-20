@@ -91,7 +91,7 @@ export async function ensureSubscriptionDefaults() {
         "Register & create healthcare listing",
         "Basic business profile (name, address, phone, services)",
         "Standard search visibility",
-        "Basic dashboard & 5-min appointments",
+        "Basic dashboard & appointment slots",
       ],
       isActive: true,
     },

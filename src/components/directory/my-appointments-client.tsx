@@ -71,7 +71,7 @@ export function MyAppointmentsClient() {
 
   async function handleReschedule(id: string) {
     if (!newDate || !newSlot) {
-      notify("Please select a new date and 5-minute slot.");
+      notify("Please select a new date and appointment slot.");
       return;
     }
     const res = await fetch(`/api/my-appointments/${id}`, {
@@ -99,7 +99,7 @@ export function MyAppointmentsClient() {
         <div>
           <h1 className="text-2xl font-extrabold text-[#28328C]">My Appointments &amp; Enquiries</h1>
           <p className="text-sm text-slate-600">
-            Track your booked 5-minute doctor slots, enquiries, and callbacks.
+            Track your booked doctor appointment slots, enquiries, and callbacks.
           </p>
         </div>
         <Link href="/search?businessType=DOCTOR">
@@ -196,7 +196,7 @@ export function MyAppointmentsClient() {
                             href={`https://wa.me/?text=${encodeURIComponent(
                               `*BiharMed Appointment Details*\nClinic/Doctor: ${item.business.name}\nAddress: ${item.business.addressLine1}, ${item.business.location.locality}, ${item.business.location.city}\nPhone: ${item.business.phone}${
                                 item.preferredDate
-                                  ? `\nSlot: ${new Date(item.preferredDate).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} (5-min)`
+                                  ? `\nSlot: ${new Date(item.preferredDate).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}`
                                   : ""
                               }\nStatus: ${item.status}\nBooking ID: ${item.id}`
                             )}`}
@@ -246,7 +246,7 @@ export function MyAppointmentsClient() {
                     />
                     <div className="flex gap-2">
                       <Button size="sm" onClick={() => handleReschedule(item.id)}>
-                        Confirm New 5-Min Slot
+                        Confirm New Slot
                       </Button>
                       <Button
                         size="sm"

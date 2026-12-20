@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           <h2 className="text-lg font-bold text-slate-900">1. Information We Collect</h2>
           <ul className="list-disc pl-5 space-y-1">
             <li><strong>Account Information:</strong> Name, email address, phone number, role, and consent timestamp when you register.</li>
-            <li><strong>Enquiries &amp; Appointments:</strong> Customer name, phone, email, message, and selected 5-minute appointment slot shared with the chosen healthcare business.</li>
+            <li><strong>Enquiries &amp; Appointments:</strong> Customer name, phone, email, message, and selected appointment slot shared with the chosen healthcare business.</li>
             <li><strong>Location Data:</strong> Manual city, locality, or PIN code queries. Browser GPS is strictly optional and only accessed when you click the &quot;Near Me&quot; GPS button.</li>
             <li><strong>Interaction Metrics:</strong> We record Call Now and WhatsApp button clicks separately from verified completed calls.</li>
           </ul>
