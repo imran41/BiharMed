@@ -21,6 +21,10 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatINR } from "@/lib/utils";
 import { INDIA_STATES, INDIA_DISTRICTS_BY_STATE } from "@/lib/india-locations";
+import {
+  AppointmentScheduleModal,
+  ScheduleHourItem,
+} from "@/components/dashboard/appointment-schedule-modal";
 
 interface CategoryOption {
   id: string;
@@ -55,6 +59,7 @@ interface OwnerBusiness {
   doctors: { id: string; name: string; specialization: string }[];
   branches: { id: string; branchName: string; address: string; phone: string }[];
   images: { id: string; url: string }[];
+  hours?: ScheduleHourItem[];
   blockedDates?: string[] | null;
 }
 
@@ -136,6 +141,7 @@ export function OwnerDashboardClient({
 
   // Selected business for adding service / doctor / verification / payment
   const [selectedBizId, setSelectedBizId] = useState("");
+  const [scheduleBiz, setScheduleBiz] = useState<OwnerBusiness | null>(null);
   const [enquiryFilter, setEnquiryFilter] = useState<"ALL" | "APPOINTMENT" | "ENQUIRY" | "CALLBACK">("ALL");
   const [replyMap, setReplyMap] = useState<Record<string, string>>({});
 
@@ -612,44 +618,11 @@ export function OwnerDashboardClient({
                             </button>
                             <button
                               type="button"
-                              onClick={() => {
-                                const s1 = window.prompt("Morning Shift (e.g. 09:00-13:30):", "09:00-13:30");
-                                const s2 = window.prompt("Evening Shift (optional, e.g. 17:00-20:30):", "17:00-20:30");
-                                if (!s1 || !s1.includes("-")) return;
-                                const [openTime, closeTime] = s1.split("-").map((x) => x.trim());
-                                const [shift2OpenTime, shift2CloseTime] = s2 && s2.includes("-")
-                                  ? s2.split("-").map((x) => x.trim())
-                                  : [null, null];
-                                const hours = [0, 1, 2, 3, 4, 5, 6].map((day) => ({
-                                  dayOfWeek: day,
-                                  openTime,
-                                  closeTime,
-                                  shift2OpenTime,
-                                  shift2CloseTime,
-                                  isClosed: day === 0,
-                                }));
-                                handleQuickAction(b.id, { action: "UPDATE_HOURS", hours }, "Shift timings updated!");
-                              }}
-                              className="text-teal-700 font-medium hover:underline cursor-pointer"
+                              onClick={() => setScheduleBiz(b)}
+                              className="text-teal-700 font-semibold hover:underline cursor-pointer"
                             >
-                              Set Shift Timings
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const existing = Array.isArray(b.blockedDates) ? b.blockedDates.join(", ") : "";
-                                const input = window.prompt(
-                                  "Enter leave/holiday dates (comma-separated YYYY-MM-DD):",
-                                  existing
-                                );
-                                if (input !== null) {
-                                  const dates = input.split(",").map((s) => s.trim()).filter(Boolean);
-                                  handleQuickAction(b.id, { action: "UPDATE_BLOCKED_DATES", blockedDates: dates }, "Leave dates updated!");
-                                }
-                              }}
-                              className="text-red-600 font-medium hover:underline cursor-pointer"
-                            >
-                              Block Leave Dates ({Array.isArray(b.blockedDates) ? b.blockedDates.length : 0})
+                              Set Appointment Days, Dates &amp; Times (
+                              {Array.isArray(b.blockedDates) ? b.blockedDates.length : 0} closed dates)
                             </button>
                           </div>
                         </div>
@@ -658,6 +631,20 @@ export function OwnerDashboardClient({
                   </Card>
                 ))}
               </div>
+
+              {scheduleBiz && (
+                <AppointmentScheduleModal
+                  businessId={scheduleBiz.id}
+                  businessName={scheduleBiz.name}
+                  initialHours={scheduleBiz.hours}
+                  initialBlockedDates={scheduleBiz.blockedDates}
+                  onClose={() => setScheduleBiz(null)}
+                  onSaved={(msg) => {
+                    notify(msg);
+                    loadDashboard();
+                  }}
+                />
+              )}
             </div>
           )}
 
