@@ -50,6 +50,25 @@ async function sendEmail(to: string[], subject: string, text: string): Promise<b
   return false;
 }
 
+export async function sendSignupOtpEmail(params: {
+  email: string;
+  name: string;
+  otp: string;
+}): Promise<boolean> {
+  const subject = "BiharMed Signup Verification OTP";
+  const text = [
+    `Hello ${params.name},`,
+    "",
+    `Your 6-digit verification OTP for BiharMed is: ${params.otp}`,
+    "",
+    "This OTP is valid for 10 minutes. Do not share it with anyone.",
+    "",
+    "— BiharMed Team",
+  ].join("\n");
+
+  return sendEmail([params.email], subject, text);
+}
+
 export async function sendBookingAlerts(params: {
   businessName: string;
   ownerEmail?: string | null;

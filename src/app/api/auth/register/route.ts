@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp, hashIp, logAudit, sanitizeText } from "@/lib/security";
 import { DPDP_CONSENT_TEXT_VERSION } from "@/lib/legal-drafts";
+import { sendSignupOtpEmail } from "@/lib/notifications";
 import { UserRole } from "@prisma/client";
 
 const registerSchema = z.object({
@@ -53,19 +55,33 @@ export async function POST(req: Request) {
     const email = parsed.data.email.toLowerCase().trim();
     const phone = parsed.data.phone?.trim() || null;
 
-    const existing = await prisma.user.findFirst({
-      where: {
-        OR: [{ email }, ...(phone ? [{ phone }] : [])],
-      },
+    const existingEmail = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
     });
-    if (existing) {
+    if (existingEmail) {
       return NextResponse.json(
-        { error: "An account with this email or phone already exists." },
+        { error: "Email ID already exists." },
         { status: 409 }
       );
     }
 
+    if (phone) {
+      const existingPhone = await prisma.user.findFirst({
+        where: { phone },
+        select: { id: true },
+      });
+      if (existingPhone) {
+        return NextResponse.json(
+          { error: "Phone number already exists." },
+          { status: 409 }
+        );
+      }
+    }
+
     const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+    const otpCode = String(crypto.randomInt(100000, 999999));
+    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
     const user = await prisma.$transaction(async (tx) => {
       const created = await tx.user.create({
@@ -75,6 +91,8 @@ export async function POST(req: Request) {
           phone,
           passwordHash,
           role: parsed.data.role as UserRole,
+          otpCode,
+          otpExpiresAt,
           consentAcceptedAt: new Date(),
         },
       });
@@ -192,9 +210,18 @@ export async function POST(req: Request) {
       ipAddress: ip,
     });
 
+    const emailSent = await sendSignupOtpEmail({
+      email: user.email,
+      name: user.name,
+      otp: otpCode,
+    });
+
     return NextResponse.json(
       {
-        message: "Registration successful.",
+        message: emailSent
+          ? "OTP sent to your email. Please verify to complete signup."
+          : "Account created, but email delivery failed. Please use Resend OTP or contact support.",
+        emailSent,
         userId: user.id,
         email: user.email,
       },

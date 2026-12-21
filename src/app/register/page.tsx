@@ -83,17 +83,7 @@ function RegisterForm() {
       if (!res.ok) {
         setError(data.error || "Registration failed");
       } else {
-        const loginRes = await signIn("credentials", {
-          identifier: email,
-          password,
-          redirect: false,
-        });
-        if (loginRes?.error) {
-          router.push("/login");
-        } else {
-          router.push(role === "BUSINESS_OWNER" ? "/dashboard" : "/");
-          router.refresh();
-        }
+        setStep("OTP");
       }
     } catch {
       setError("Network error. Please try again.");
@@ -116,7 +106,17 @@ function RegisterForm() {
       if (!res.ok) {
         setError(data.error || "OTP verification failed");
       } else {
-        router.push("/login");
+        const loginRes = await signIn("credentials", {
+          identifier: email,
+          password,
+          redirect: false,
+        });
+        if (loginRes?.error) {
+          router.push("/login");
+        } else {
+          router.push(role === "BUSINESS_OWNER" ? "/dashboard" : "/");
+          router.refresh();
+        }
       }
     } catch {
       setError("Network error. Please try again.");
@@ -340,7 +340,7 @@ function RegisterForm() {
                 />
 
                 <Button type="submit" variant={role === "BUSINESS_OWNER" ? "teal" : "default"} className="w-full" disabled={loading}>
-                  {loading ? "Creating account..." : "Create Account"}
+                  {loading ? "Sending OTP..." : "Register & Send OTP"}
                 </Button>
 
                 <Button
@@ -403,7 +403,33 @@ function RegisterForm() {
                   />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
-                  {loading ? "Verifying..." : "Verify & Continue to Login"}
+                  {loading ? "Verifying..." : "Verify OTP & Continue"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  disabled={loading}
+                  onClick={async () => {
+                    setError("");
+                    setLoading(true);
+                    try {
+                      const res = await fetch("/api/auth/resend-otp", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email }),
+                      });
+                      const data = await res.json();
+                      if (!res.ok) setError(data.error || "Failed to resend OTP");
+                      else setError("");
+                    } catch {
+                      setError("Network error while resending OTP.");
+                    } finally {
+                      setLoading(false);
+                    }
+                  }}
+                >
+                  Resend OTP to Email
                 </Button>
               </form>
             )}
