@@ -134,6 +134,7 @@ export function OwnerDashboardClient({
   // Create Listing Form
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
+  const [newDoctorName, setNewDoctorName] = useState("");
   const [newCategoryId, setNewCategoryId] = useState(categories[0]?.id || "");
   const [newState, setNewState] = useState<string>("Bihar");
   const [newDistrict, setNewDistrict] = useState<string>("Patna");
@@ -191,6 +192,7 @@ export function OwnerDashboardClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: newName,
+        doctorName: newDoctorName.trim() || undefined,
         categoryId: newCategoryId,
         manualLocation: {
           state: newState,
@@ -218,6 +220,7 @@ export function OwnerDashboardClient({
       );
       setShowCreate(false);
       setNewName("");
+      setNewDoctorName("");
       setNewDesc("");
       loadDashboard();
     }
@@ -456,7 +459,17 @@ export function OwnerDashboardClient({
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={handleCreateListing} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <Input required placeholder="Business / Clinic / Doctor Name *" value={newName} onChange={(e) => setNewName(e.target.value)} />
+                      <Input
+                        placeholder="Doctor Name (e.g. Dr. R.K. Sinha)"
+                        value={newDoctorName}
+                        onChange={(e) => setNewDoctorName(e.target.value)}
+                      />
+                      <Input
+                        required
+                        placeholder="Clinic / Hospital / Health Center Name *"
+                        value={newName}
+                        onChange={(e) => setNewName(e.target.value)}
+                      />
                       <select value={newType} onChange={(e) => setNewType(e.target.value)} className="h-10 rounded-lg border border-slate-300 px-3 text-sm">
                         <option value="CLINIC">Clinic</option>
                         <option value="DOCTOR">Individual Doctor</option>

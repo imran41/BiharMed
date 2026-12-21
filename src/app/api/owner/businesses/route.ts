@@ -10,6 +10,7 @@ import { BusinessType } from "@prisma/client";
 
 const createBusinessSchema = z.object({
   name: z.string().min(3).max(150),
+  doctorName: z.string().max(150).optional(),
   categoryId: z.string().min(1),
   locationId: z.string().optional(),
   manualLocation: z
@@ -202,7 +203,7 @@ export async function POST(req: Request) {
 
     const blocklist = normalizeBlocklist(platformCfg?.contentBlocklist);
     const contentScan = scanTextForBlockedPhrases(
-      [parsed.data.name, parsed.data.description],
+      [parsed.data.name, parsed.data.doctorName, parsed.data.description],
       blocklist
     );
 
@@ -242,11 +243,11 @@ export async function POST(req: Request) {
           !contentScan.flagged &&
           authCheck.session.user.role === "ADMIN" &&
           Boolean(parsed.data.autoApprove),
-        ...(parsed.data.businessType === "DOCTOR"
+        ...(parsed.data.doctorName?.trim() || parsed.data.businessType === "DOCTOR"
           ? {
               doctors: {
                 create: {
-                  name: sanitizeText(parsed.data.name),
+                  name: sanitizeText(parsed.data.doctorName?.trim() || parsed.data.name),
                   specialization: cat?.name || "Specialist",
                   qualification: "MBBS",
                   consultationFee: parsed.data.consultationFeeMin ?? null,
