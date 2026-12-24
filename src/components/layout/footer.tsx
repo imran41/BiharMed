@@ -50,6 +50,7 @@ export function Footer() {
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/about" className="hover:text-teal-400">About Us</Link></li>
+              <li><Link href="/faq" className="hover:text-teal-400">FAQ (English &amp; हिंदी)</Link></li>
               <li><Link href="/register?role=BUSINESS_OWNER" className="hover:text-teal-400">Register Healthcare Listing</Link></li>
               <li><Link href="/dashboard" className="hover:text-teal-400">Business Owner Dashboard</Link></li>
               <li><Link href="/login" className="hover:text-teal-400">Sign In</Link></li>
