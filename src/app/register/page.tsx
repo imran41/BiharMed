@@ -83,6 +83,9 @@ function RegisterForm() {
       if (!res.ok) {
         setError(data.error || "Registration failed");
       } else {
+        if (data.emailSent === false && data.message) {
+          setError(data.message);
+        }
         setStep("OTP");
       }
     } catch {
