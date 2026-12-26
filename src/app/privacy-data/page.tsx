@@ -22,7 +22,7 @@ export default async function PrivacyDataPage() {
   });
 
   const officerName = config?.grievanceOfficerName || "Dizcura Grievance Officer";
-  const officerEmail = config?.grievanceOfficerEmail || "grievance@biharmed.com";
+  const officerEmail = config?.grievanceOfficerEmail || "grievance@dizcura.in";
   const responseTime = config?.grievanceResponseTime || "Within 72 hours (max 30 days)";
 
   return (

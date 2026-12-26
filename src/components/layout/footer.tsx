@@ -16,6 +16,12 @@ export function Footer() {
             <p className="mt-3 text-sm text-blue-100/80">
               India&apos;s local healthcare business discovery directory. Find verified doctors, clinics, hospitals, diagnostic centres, and pharmacies near you.
             </p>
+            <div className="mt-4 space-y-1 text-xs text-blue-100/85">
+              <p>General: <a href="mailto:info@dizcura.in" className="hover:text-teal-300 underline">info@dizcura.in</a></p>
+              <p>Support: <a href="mailto:support@dizcura.in" className="hover:text-teal-300 underline">support@dizcura.in</a></p>
+              <p>Doctors: <a href="mailto:doctors@dizcura.in" className="hover:text-teal-300 underline">doctors@dizcura.in</a></p>
+              <p>Grievance: <a href="mailto:grievance@dizcura.in" className="hover:text-teal-300 underline">grievance@dizcura.in</a></p>
+            </div>
           </div>
 
           <div>

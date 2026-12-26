@@ -30,7 +30,7 @@ export default async function GrievanceRedressalPage() {
 
   const officer = config || {
     grievanceOfficerName: "Grievance Officer (Draft)",
-    grievanceOfficerEmail: "grievance@biharmed.com",
+    grievanceOfficerEmail: "grievance@dizcura.in",
     grievanceResponseTime: "Within 48 business hours",
   };
 

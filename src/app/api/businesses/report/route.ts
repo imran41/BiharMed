@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     }
 
     const reporterEmail =
-      session?.user?.email || parsed.data.reporterEmail || "anonymous@biharmed.com";
+      session?.user?.email || parsed.data.reporterEmail || "support@dizcura.in";
 
     const complaint = await prisma.complaint.create({
       data: {

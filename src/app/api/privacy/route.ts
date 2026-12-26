@@ -85,7 +85,7 @@ export async function GET() {
     deletionRequests,
     grievance: config || {
       grievanceOfficerName: "Grievance Officer (Draft)",
-      grievanceOfficerEmail: "grievance@biharmed.com",
+      grievanceOfficerEmail: "grievance@dizcura.in",
       grievanceResponseTime: "Within 48 business hours",
     },
   });
