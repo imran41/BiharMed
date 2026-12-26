@@ -5,7 +5,8 @@ import { getBaseUrl } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getBaseUrl();
+  const rawBase = getBaseUrl();
+  const baseUrl = rawBase.includes("localhost") ? "https://dizcura.in" : rawBase;
 
   const [businesses] = await Promise.all([
     prisma.business.findMany({

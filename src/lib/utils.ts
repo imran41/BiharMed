@@ -190,11 +190,13 @@ export function generateAlphanumericCode(length = 5): string {
 
 export function getBaseUrl(): string {
   const raw = (process.env.NEXT_PUBLIC_APP_URL || "").trim();
-  if (!raw) return "https://biharmed.com";
+  if (!raw || (process.env.NODE_ENV === "production" && raw.includes("localhost"))) {
+    return "https://dizcura.in";
+  }
   const withProto = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   try {
     return new URL(withProto).origin;
   } catch {
-    return "https://biharmed.com";
+    return "https://dizcura.in";
   }
 }
