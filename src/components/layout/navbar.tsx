@@ -17,7 +17,7 @@ export function Navbar() {
           <Link href="/" className="flex items-center gap-2">
             <img
               src="/biharmed-icon.png"
-              alt="BiharMed"
+              alt="Dizcura"
               width={40}
               height={40}
               fetchPriority="high"
@@ -25,7 +25,7 @@ export function Navbar() {
             />
             <img
               src="/biharmed-logo.png"
-              alt="BiharMed - Find, Book, Consult"
+              alt="Dizcura - Find, Book, Consult"
               width={165}
               height={44}
               fetchPriority="high"

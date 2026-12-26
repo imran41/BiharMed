@@ -29,13 +29,13 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: {
-    default: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
-    template: "%s | BiharMed",
+    default: "Dizcura | Find Doctors, Clinics & Hospitals in Bihar",
+    template: "%s | Dizcura",
   },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "BiharMed",
+    title: "Dizcura",
   },
   description:
     "Search, compare, and book appointments with verified doctors, clinics, hospitals, diagnostic centres, and pharmacies across all 38 districts of Bihar.",
@@ -60,8 +60,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_IN",
-    siteName: "BiharMed",
-    title: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
+    siteName: "Dizcura",
+    title: "Dizcura | Find Doctors, Clinics & Hospitals in Bihar",
     description:
       "Discover verified doctors, clinics, hospitals, diagnostic centres, and pharmacies across Bihar. Book appointment slots or enquire directly.",
     url: baseUrl,
@@ -70,13 +70,13 @@ export const metadata: Metadata = {
         url: "/biharmed-logo.png",
         width: 1024,
         height: 682,
-        alt: "BiharMed — Better Healthcare. A Healthier Bihar.",
+        alt: "Dizcura — Better Healthcare. A Healthier Bihar.",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
+    title: "Dizcura | Find Doctors, Clinics & Hospitals in Bihar",
     description:
       "Search verified doctors, clinics, hospitals, and labs across all 38 districts of Bihar.",
     images: ["/biharmed-logo.png"],
@@ -93,7 +93,7 @@ export default function RootLayout({
     "@graph": [
       {
         "@type": "Organization",
-        name: "BiharMed",
+        name: "Dizcura",
         url: baseUrl,
         logo: `${baseUrl}/biharmed-logo.png`,
         areaServed: {
@@ -107,7 +107,7 @@ export default function RootLayout({
       },
       {
         "@type": "WebSite",
-        name: "BiharMed",
+        name: "Dizcura",
         url: baseUrl,
         potentialAction: {
           "@type": "SearchAction",

@@ -194,7 +194,7 @@ export function MyAppointmentsClient() {
                         <>
                           <a
                             href={`https://wa.me/?text=${encodeURIComponent(
-                              `*BiharMed Appointment Details*\nClinic/Doctor: ${item.business.name}\nAddress: ${item.business.addressLine1}, ${item.business.location.locality}, ${item.business.location.city}\nPhone: ${item.business.phone}${
+                              `*Dizcura Appointment Details*\nClinic/Doctor: ${item.business.name}\nAddress: ${item.business.addressLine1}, ${item.business.location.locality}, ${item.business.location.city}\nPhone: ${item.business.phone}${
                                 item.preferredDate
                                   ? `\nSlot: ${new Date(item.preferredDate).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })}`
                                   : ""

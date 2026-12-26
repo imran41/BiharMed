@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Privacy Policy (Draft)",
   description:
-    "Draft Privacy Policy explaining what data BiharMed collects, why, and how users can manage consent or request deletion.",
+    "Draft Privacy Policy explaining what data Dizcura collects, why, and how users can manage consent or request deletion.",
   alternates: { canonical: "/privacy" },
 };
 

@@ -13,7 +13,7 @@ async function sendEmail(to: string[], subject: string, text: string): Promise<b
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.EMAIL_FROM || "BiharMed <noreply@biharmed.com>",
+          from: process.env.EMAIL_FROM || "Dizcura <noreply@biharmed.com>",
           to,
           subject,
           text,
@@ -36,7 +36,7 @@ async function sendEmail(to: string[], subject: string, text: string): Promise<b
         },
       });
       await transporter.sendMail({
-        from: `BiharMed <${process.env.GMAIL_USER}>`,
+        from: `Dizcura <${process.env.GMAIL_USER}>`,
         to: to.join(", "),
         subject,
         text,
@@ -55,15 +55,15 @@ export async function sendSignupOtpEmail(params: {
   name: string;
   otp: string;
 }): Promise<boolean> {
-  const subject = "BiharMed Signup Verification OTP";
+  const subject = "Dizcura Signup Verification OTP";
   const text = [
     `Hello ${params.name},`,
     "",
-    `Your 6-digit verification OTP for BiharMed is: ${params.otp}`,
+    `Your 6-digit verification OTP for Dizcura is: ${params.otp}`,
     "",
     "This OTP is valid for 10 minutes. Do not share it with anyone.",
     "",
-    "— BiharMed Team",
+    "— Dizcura Team",
   ].join("\n");
 
   return sendEmail([params.email], subject, text);
@@ -123,7 +123,7 @@ export async function sendAppointmentStatusEmail(params: {
 }) {
   if (!params.toEmail) return false;
 
-  const subject = `BiharMed: Appointment ${params.statusLabel} - ${params.businessName}`;
+  const subject = `Dizcura: Appointment ${params.statusLabel} - ${params.businessName}`;
   const text = [
     `Hello ${params.customerName},`,
     ``,
@@ -131,7 +131,7 @@ export async function sendAppointmentStatusEmail(params: {
     params.slotFormatted ? `Scheduled Slot (IST): ${params.slotFormatted}` : null,
     `Booking ID: ${params.bookingId}`,
     ``,
-    `Thank you for using BiharMed.`,
+    `Thank you for using Dizcura.`,
   ]
     .filter((l) => l !== null)
     .join("\n");

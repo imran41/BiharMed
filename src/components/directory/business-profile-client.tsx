@@ -92,7 +92,7 @@ export function ProfileActionButtons({
           track("WHATSAPP_BUTTON_CLICK");
           const num = (whatsappNumber || phone).replace(/[^0-9]/g, "");
           const text = encodeURIComponent(
-            `Hello ${businessName}, I found your profile on BiharMed and would like to enquire.`
+            `Hello ${businessName}, I found your profile on Dizcura and would like to enquire.`
           );
           window.open(`https://wa.me/${num}?text=${text}`, "_blank", "noopener,noreferrer");
         }}
@@ -211,7 +211,7 @@ export function ProfileEnquiryForm({
             <div className="pt-1">
               <a
                 href={`https://wa.me/${clinicWhatsapp ? clinicWhatsapp.replace(/[^0-9]/g, "") : ""}?text=${encodeURIComponent(
-                  `*BiharMed Appointment Confirmation*\nClinic/Doctor: ${businessName}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot}\nBooking ID: ${bookingId}`
+                  `*Dizcura Appointment Confirmation*\nClinic/Doctor: ${businessName}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot}\nBooking ID: ${bookingId}`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

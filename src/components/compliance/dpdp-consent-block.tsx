@@ -69,7 +69,7 @@ export function DpdpConsentBlock({
         lang === "en" ? (
           <p className="text-[11px] leading-relaxed text-slate-600">
             <strong>What we collect:</strong> Your name, clinic/hospital details, phone number, email, address, medical registration number, and schedule timings.{" "}
-            <strong>Who sees it:</strong> Patients searching BiharMed (public profile) and BiharMed admins for verification and moderation.{" "}
+            <strong>Who sees it:</strong> Patients searching Dizcura (public profile) and Dizcura admins for verification and moderation.{" "}
             <strong>Retention:</strong> Kept while your listing is active or until you request deletion in{" "}
             <Link href="/privacy-data" className="text-[#14BEF0] underline">
               Privacy &amp; Data
@@ -79,7 +79,7 @@ export function DpdpConsentBlock({
         ) : (
           <p className="text-[11px] leading-relaxed text-slate-600">
             <strong>हम क्या जानकारी लेते हैं:</strong> आपका नाम, क्लिनिक/अस्पताल विवरण, फोन नंबर, ईमेल, पता, मेडिकल रजिस्ट्रेशन नंबर और समय।{" "}
-            <strong>इसे कौन देखता है:</strong> BiharMed पर खोजने वाले मरीज (सार्वजनिक प्रोफ़ाइल) और सत्यापन के लिए BiharMed एडमिन।{" "}
+            <strong>इसे कौन देखता है:</strong> Dizcura पर खोजने वाले मरीज (सार्वजनिक प्रोफ़ाइल) और सत्यापन के लिए Dizcura एडमिन।{" "}
             <strong>सुरक्षा अवधि:</strong> जब तक आपकी लिस्टिंग सक्रिय है या आप{" "}
             <Link href="/privacy-data" className="text-[#14BEF0] underline">
               Privacy &amp; Data
@@ -90,7 +90,7 @@ export function DpdpConsentBlock({
       ) : lang === "en" ? (
         <p className="text-[11px] leading-relaxed text-slate-600">
           <strong>What we collect:</strong> Your name, mobile number, optional email, and optional short reason.{" "}
-          <strong>Who sees it:</strong> Your selected doctor/clinic and BiharMed admins.{" "}
+          <strong>Who sees it:</strong> Your selected doctor/clinic and Dizcura admins.{" "}
           <strong>Retention:</strong> Kept while active or until you request deletion in{" "}
           <Link href="/privacy-data" className="text-[#14BEF0] underline">
             Privacy &amp; Data
@@ -100,7 +100,7 @@ export function DpdpConsentBlock({
       ) : (
         <p className="text-[11px] leading-relaxed text-slate-600">
           <strong>हम क्या जानकारी लेते हैं:</strong> आपका नाम, मोबाइल नंबर, वैकल्पिक ईमेल और वैकल्पिक संक्षिप्त कारण।{" "}
-          <strong>इसे कौन देखता है:</strong> आपके द्वारा चुने गए डॉक्टर/क्लिनिक और BiharMed एडमिन।{" "}
+          <strong>इसे कौन देखता है:</strong> आपके द्वारा चुने गए डॉक्टर/क्लिनिक और Dizcura एडमिन।{" "}
           <strong>सुरक्षा अवधि:</strong> जब तक आपका खाता सक्रिय है या आप{" "}
           <Link href="/privacy-data" className="text-[#14BEF0] underline">
             Privacy &amp; Data
@@ -216,8 +216,8 @@ export function DpdpConsentBlock({
         <span>
           {isDoctorSignup
             ? lang === "hi"
-              ? "(वैकल्पिक) मुझे BiharMed प्रदाता अपडेट और प्रचार ऑफ़र भेजें। (इसके बिना भी पंजीकरण हो सकता है)"
-              : "(Optional) Send me BiharMed provider updates and promotional offers. (Registration works without this)"
+              ? "(वैकल्पिक) मुझे Dizcura प्रदाता अपडेट और प्रचार ऑफ़र भेजें। (इसके बिना भी पंजीकरण हो सकता है)"
+              : "(Optional) Send me Dizcura provider updates and promotional offers. (Registration works without this)"
             : lang === "hi"
               ? "(वैकल्पिक) मुझे स्वास्थ्य सुझाव और प्रचार ऑफ़र भेजें। (इसके बिना भी बुकिंग की जा सकती है)"
               : "(Optional) Send me optional health updates and promotional offers. (Booking works without this)"}

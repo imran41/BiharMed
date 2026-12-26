@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Terms of Use (Draft)",
   description:
-    "Draft Terms of Use governing the BiharMed healthcare directory and appointment booking platform.",
+    "Draft Terms of Use governing the Dizcura healthcare directory and appointment booking platform.",
   alternates: { canonical: "/terms" },
 };
 

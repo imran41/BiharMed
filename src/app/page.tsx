@@ -35,7 +35,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "BiharMed | Find Doctors, Clinics & Hospitals in Bihar",
+  title: "Dizcura | Find Doctors, Clinics & Hospitals in Bihar",
   description:
     "Discover verified doctors, clinics, hospitals, diagnostic centres, labs, and pharmacies across all 38 districts of Bihar. Book appointment slots online.",
   alternates: { canonical: "/" },
@@ -270,7 +270,7 @@ export default async function HomePage() {
             <div className="rounded-2xl bg-[#28328C] p-6 text-white shadow-md">
               <h3 className="text-lg font-bold">Are you a Doctor?</h3>
               <p className="mt-2 text-xs text-blue-100">
-                Create your doctor profile on BiharMed to receive appointment bookings, direct calls, and WhatsApp enquiries.
+                Create your doctor profile on Dizcura to receive appointment bookings, direct calls, and WhatsApp enquiries.
               </p>
               <Link href="/register?role=BUSINESS_OWNER" className="mt-4 inline-block">
                 <Button variant="default" size="sm" className="font-semibold">
@@ -282,18 +282,18 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* About BiharMed Section at Bottom of Homepage */}
+      {/* About Dizcura Section at Bottom of Homepage */}
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">
           <div className="max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-wider text-[#14BEF0]">
-              About BiharMed
+              About Dizcura
             </span>
             <h2 className="mt-1 text-xl font-bold text-[#28328C]">
               Better Healthcare. A Healthier Bihar.
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              BiharMed connects patients across all 38 districts of Bihar with verified doctors,
+              Dizcura connects patients across all 38 districts of Bihar with verified doctors,
               clinics, hospitals, diagnostic centres, pathology labs, and pharmacies — with direct
               calling, WhatsApp enquiries, Google Maps directions, and online slot booking.
             </p>

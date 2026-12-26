@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "BiharMed — Healthcare Directory",
-    short_name: "BiharMed",
+    name: "Dizcura — Healthcare Directory",
+    short_name: "Dizcura",
     description:
       "Search, compare, and book appointment slots with verified doctors, clinics, hospitals, labs, and pharmacies across Bihar.",
     start_url: "/",

@@ -5,7 +5,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 export const metadata: Metadata = {
   title: "Listing Content Policy",
   description:
-    "BiharMed healthcare listing content and advertising guidelines for doctors, clinics, hospitals, labs, and pharmacies.",
+    "Dizcura healthcare listing content and advertising guidelines for doctors, clinics, hospitals, labs, and pharmacies.",
   alternates: { canonical: "/content-policy" },
 };
 
@@ -38,7 +38,7 @@ const NOT_ALLOWED = [
   {
     title: "Treatment Outcome Testimonials on Doctor Profiles",
     examples:
-      "Patient stories claiming a doctor cured a specific disease. Reviews on BiharMed are limited to clinic experience (wait time, staff behaviour, cleanliness).",
+      "Patient stories claiming a doctor cured a specific disease. Reviews on Dizcura are limited to clinic experience (wait time, staff behaviour, cleanliness).",
   },
 ];
 
@@ -56,7 +56,7 @@ export default function ContentPolicyPage() {
       <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <header className="border-b border-slate-100 pb-4">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#28328C]">
-            BiharMed Listing Content &amp; Advertising Policy
+            Dizcura Listing Content &amp; Advertising Policy
           </h1>
           <p className="mt-2 text-sm text-slate-600">
             To keep patient information factual, safe, and trustworthy, all doctor, clinic, hospital,
@@ -97,7 +97,7 @@ export default function ContentPolicyPage() {
         <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 space-y-2">
           <h2 className="font-bold text-slate-900">Automatic Review &amp; Reporting</h2>
           <p className="text-xs leading-relaxed">
-            When you create or update a listing, BiharMed automatically scans descriptions, services, and
+            When you create or update a listing, Dizcura automatically scans descriptions, services, and
             offers for restricted English and Hindi phrases. If a restricted phrase is detected, your listing
             is saved as <strong>NEEDS_REVIEW</strong> and placed in the admin moderation queue until reviewed.
             Patients and visitors can also report any listing using the <strong>Report this listing</strong> button.

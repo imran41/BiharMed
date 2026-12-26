@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Medical Disclaimer (Draft)",
   description:
-    "Draft Medical Disclaimer for BiharMed healthcare discovery listings.",
+    "Draft Medical Disclaimer for Dizcura healthcare discovery listings.",
   alternates: { canonical: "/medical-disclaimer" },
 };
 

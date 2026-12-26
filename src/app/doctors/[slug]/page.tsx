@@ -25,8 +25,8 @@ export async function generateMetadata({
     title,
     description: description.slice(0, 160),
     alternates: { canonical: `/doctors/${slug}` },
-    openGraph: { title: `${title} | BiharMed`, description: description.slice(0, 160), url: `/doctors/${slug}` },
-    twitter: { card: "summary_large_image", title: `${title} | BiharMed`, description: description.slice(0, 160) },
+    openGraph: { title: `${title} | Dizcura`, description: description.slice(0, 160), url: `/doctors/${slug}` },
+    twitter: { card: "summary_large_image", title: `${title} | Dizcura`, description: description.slice(0, 160) },
   };
 }
 

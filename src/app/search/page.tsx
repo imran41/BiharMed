@@ -51,7 +51,7 @@ export async function generateMetadata({
   else parts.push("across India");
 
   const title = parts.join(" ");
-  const description = `Compare verified ${parts.join(" ")} on BiharMed. Check consultation fees, ratings, timings, and book appointment slots.`;
+  const description = `Compare verified ${parts.join(" ")} on Dizcura. Check consultation fees, ratings, timings, and book appointment slots.`;
 
   const canonicalParams = new URLSearchParams();
   if (category) canonicalParams.set("category", category);
@@ -70,7 +70,7 @@ export async function generateMetadata({
       follow: true,
     },
     openGraph: {
-      title: `${title} | BiharMed`,
+      title: `${title} | Dizcura`,
       description: description.slice(0, 160),
     },
   };

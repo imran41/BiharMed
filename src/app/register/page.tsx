@@ -131,11 +131,11 @@ function RegisterForm() {
         <div className="text-center">
           <img
             src="/biharmed-icon.png"
-            alt="BiharMed"
+            alt="Dizcura"
             className="mx-auto h-16 w-16 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm object-contain"
           />
           <h1 className="mt-4 text-2xl font-bold text-[#28328C]">
-            {step === "FORM" ? "Create your BiharMed Account" : "Verify OTP"}
+            {step === "FORM" ? "Create your Dizcura Account" : "Verify OTP"}
           </h1>
           <p className="mt-1 text-sm text-slate-600">
             {step === "FORM"

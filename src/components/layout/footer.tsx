@@ -9,7 +9,7 @@ export function Footer() {
             <Link href="/" className="inline-block rounded-xl bg-white px-3 py-2 shadow-sm">
               <img
                 src="/biharmed-logo.png"
-                alt="BiharMed"
+                alt="Dizcura"
                 className="h-11 w-auto object-contain"
               />
             </Link>
@@ -67,7 +67,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-blue-100/70">
-          <p>© {new Date().getFullYear()} BiharMed Healthcare Directory. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Dizcura Healthcare Directory. All rights reserved.</p>
           <p>Medical rankings are never sold; sponsored placements are always clearly labeled.</p>
         </div>
       </div>

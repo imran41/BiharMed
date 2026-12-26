@@ -274,7 +274,7 @@ export async function POST(req: Request) {
                 authCheck.session.user.role === "ADMIN" && parsed.data.autoApprove
                   ? "APPROVED"
                   : "PENDING",
-              description: "Business listing registered on BiharMed.",
+              description: "Business listing registered on Dizcura.",
               actorId: authCheck.session.user.id,
               actorName: authCheck.session.user.name || authCheck.session.user.email || "User",
             },

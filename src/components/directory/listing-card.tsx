@@ -71,7 +71,7 @@ export function ListingCard({ business }: { business: ListingCardBusiness }) {
     trackAction("WHATSAPP_BUTTON_CLICK");
     const num = (business.whatsappNumber || business.phone).replace(/[^0-9]/g, "");
     const text = encodeURIComponent(
-      `Hello ${business.name}, I found your listing on BiharMed and would like to enquire.`
+      `Hello ${business.name}, I found your listing on Dizcura and would like to enquire.`
     );
     window.open(`https://wa.me/${num}?text=${text}`, "_blank", "noopener,noreferrer");
   }

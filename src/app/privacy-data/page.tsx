@@ -21,7 +21,7 @@ export default async function PrivacyDataPage() {
     },
   });
 
-  const officerName = config?.grievanceOfficerName || "BiharMed Grievance Officer";
+  const officerName = config?.grievanceOfficerName || "Dizcura Grievance Officer";
   const officerEmail = config?.grievanceOfficerEmail || "grievance@biharmed.com";
   const responseTime = config?.grievanceResponseTime || "Within 72 hours (max 30 days)";
 
@@ -35,7 +35,7 @@ export default async function PrivacyDataPage() {
           <div>
             <h1 className="text-2xl font-bold text-[#28328C]">Privacy &amp; Data Controls</h1>
             <p className="mt-1 text-sm text-slate-600">
-              View the personal data stored in your BiharMed account, manage or withdraw consent,
+              View the personal data stored in your Dizcura account, manage or withdraw consent,
               download a JSON copy of your data, or request account and data deletion.
             </p>
           </div>

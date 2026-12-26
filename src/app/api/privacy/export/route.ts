@@ -61,7 +61,7 @@ export async function GET() {
 
   const payload = {
     exportedAt: new Date().toISOString(),
-    note: "BiharMed DPDP Data Export (Draft)",
+    note: "Dizcura DPDP Data Export (Draft)",
     user,
     enquiries,
     reviews,

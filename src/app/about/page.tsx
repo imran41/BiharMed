@@ -16,14 +16,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getBaseUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "About Us | BiharMed Healthcare Discovery Directory",
+  title: "About Us | Dizcura Healthcare Discovery Directory",
   description:
-    "Learn about BiharMed — Bihar's local healthcare directory connecting patients across all 38 districts with verified doctors, clinics, hospitals, labs, and pharmacies.",
+    "Learn about Dizcura — Bihar's local healthcare directory connecting patients across all 38 districts with verified doctors, clinics, hospitals, labs, and pharmacies.",
   alternates: {
     canonical: "/about",
   },
   openGraph: {
-    title: "About Us | BiharMed Healthcare Directory",
+    title: "About Us | Dizcura Healthcare Directory",
     description:
       "Connecting patients across all 38 districts of Bihar with verified doctors, clinics, hospitals, diagnostic centres, and pharmacies.",
     url: "/about",
@@ -38,10 +38,10 @@ export default function AboutPage() {
     "@graph": [
       {
         "@type": "AboutPage",
-        name: "About BiharMed",
+        name: "About Dizcura",
         url: `${baseUrl}/about`,
         description:
-          "BiharMed is a healthcare-focused local business discovery directory serving all 38 districts of Bihar.",
+          "Dizcura is a healthcare-focused local business discovery directory serving all 38 districts of Bihar.",
       },
       {
         "@type": "BreadcrumbList",
@@ -75,10 +75,10 @@ export default function AboutPage() {
           Better Healthcare. A Healthier Bihar.
         </span>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          About BiharMed
+          About Dizcura
         </h1>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-blue-100 sm:text-base">
-          BiharMed is a local healthcare business discovery platform built specifically for Bihar.
+          Dizcura is a local healthcare business discovery platform built specifically for Bihar.
           We help patients and families across all 38 districts find, compare, call, WhatsApp, and
           book consultation slots with trusted doctors, clinics, hospitals, diagnostic
           centres, pathology labs, and pharmacies near them.

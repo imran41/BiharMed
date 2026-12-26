@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Grievance Redressal (Draft)",
   description:
-    "Grievance Officer contact details and data protection redressal process for BiharMed.",
+    "Grievance Officer contact details and data protection redressal process for Dizcura.",
   alternates: { canonical: "/grievance-redressal" },
 };
 

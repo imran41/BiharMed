@@ -13,7 +13,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error("BiharMed page error:", error);
+    console.error("Dizcura page error:", error);
   }, [error]);
 
   return (
@@ -25,7 +25,7 @@ export default function GlobalError({
         Something went wrong
       </h1>
       <p className="mt-2 max-w-md text-sm text-slate-600">
-        We couldn&apos;t load this page right now. Please try again or return to the BiharMed
+        We couldn&apos;t load this page right now. Please try again or return to the Dizcura
         homepage.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

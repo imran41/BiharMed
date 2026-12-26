@@ -23,7 +23,7 @@ We collect only the minimum information needed to connect patients with healthca
 - Technical Logs: Hashed IP addresses for security, rate-limiting, and consent verification.
 
 2. Why We Use Your Data & Who Sees It
-- Booking & Enquiries: Shared only with the specific doctor, clinic, or hospital you choose, and authorized BiharMed administrators for support and moderation.
+- Booking & Enquiries: Shared only with the specific doctor, clinic, or hospital you choose, and authorized Dizcura administrators for support and moderation.
 - Reminders (Optional): Used to send appointment confirmations or updates via SMS, WhatsApp, or email if you opt in.
 - Marketing (Optional): Used only if you separately opt in. You can book appointments without opting in to marketing.
 
@@ -36,7 +36,7 @@ You can view your stored data, withdraw consent for any purpose, download your d
     version: "1.0",
     isDraft: false,
     content: `1. Platform Role
-BiharMed is a local healthcare discovery directory connecting patients with doctors, clinics, hospitals, diagnostic centres, and pharmacies. BiharMed does not provide medical advice, diagnosis, or emergency care.
+Dizcura is a local healthcare discovery directory connecting patients with doctors, clinics, hospitals, diagnostic centres, and pharmacies. Dizcura does not provide medical advice, diagnosis, or emergency care.
 
 2. User Responsibilities
 - Provide accurate contact details when creating an account or booking an appointment slot.
@@ -52,13 +52,13 @@ Doctors and healthcare businesses are solely responsible for maintaining valid m
     version: "1.0",
     isDraft: false,
     content: `1. Not Medical Advice
-Information listed on BiharMed (including doctor profiles, specialties, consultation fees, and user reviews) is for general discovery and informational purposes only and does not constitute medical advice, diagnosis, or treatment.
+Information listed on Dizcura (including doctor profiles, specialties, consultation fees, and user reviews) is for general discovery and informational purposes only and does not constitute medical advice, diagnosis, or treatment.
 
 2. Emergency Notice
-BiharMed is not an emergency service. In case of a medical emergency, immediately visit the nearest hospital emergency department or call local emergency services (108 / 112 in India).
+Dizcura is not an emergency service. In case of a medical emergency, immediately visit the nearest hospital emergency department or call local emergency services (108 / 112 in India).
 
 3. Independent Providers
-Doctors, clinics, and diagnostic centres listed on BiharMed are independent practitioners. Always verify qualifications and follow clinical advice given directly by your treating physician.`,
+Doctors, clinics, and diagnostic centres listed on Dizcura are independent practitioners. Always verify qualifications and follow clinical advice given directly by your treating physician.`,
   },
   "refund-policy": {
     slug: "refund-policy",
@@ -66,7 +66,7 @@ Doctors, clinics, and diagnostic centres listed on BiharMed are independent prac
     version: "1.0",
     isDraft: false,
     content: `1. Patient Appointment Bookings
-Booking an appointment slot on BiharMed is currently free for patients. Patients may cancel or reschedule slots directly from My Appointments (/my-appointments). Any consultation fee is paid directly to the clinic/doctor as per their clinic policy.
+Booking an appointment slot on Dizcura is currently free for patients. Patients may cancel or reschedule slots directly from My Appointments (/my-appointments). Any consultation fee is paid directly to the clinic/doctor as per their clinic policy.
 
 2. Healthcare Business Subscriptions (Future / When Enabled)
 When paid listing or promotional packages are enabled in the future, subscription billing cycles, renewal terms, and eligible refund windows will be governed by the plan terms displayed at checkout and applicable Indian law.`,

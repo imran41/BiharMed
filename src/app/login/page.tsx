@@ -71,10 +71,10 @@ export default function LoginPage() {
         <div className="text-center">
           <img
             src="/biharmed-icon.png"
-            alt="BiharMed"
+            alt="Dizcura"
             className="mx-auto h-16 w-16 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm object-contain"
           />
-          <h1 className="mt-4 text-2xl font-bold text-[#28328C]">Sign in to BiharMed</h1>
+          <h1 className="mt-4 text-2xl font-bold text-[#28328C]">Sign in to Dizcura</h1>
           <p className="mt-1 text-sm text-slate-600">
             Sign in as a Patient or Doctor to manage appointments and enquiries.
           </p>
@@ -175,7 +175,7 @@ export default function LoginPage() {
             </div>
 
             <div className="mt-4 text-center text-sm text-slate-600">
-              New to BiharMed?{" "}
+              New to Dizcura?{" "}
               <Link href="/register" className="font-semibold text-blue-700 hover:underline">
                 Create an account
               </Link>

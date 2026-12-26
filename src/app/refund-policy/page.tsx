@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy (Draft)",
   description:
-    "Draft Refund and Cancellation Policy for BiharMed appointment bookings and healthcare listings.",
+    "Draft Refund and Cancellation Policy for Dizcura appointment bookings and healthcare listings.",
   alternates: { canonical: "/refund-policy" },
 };
 

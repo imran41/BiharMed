@@ -166,7 +166,7 @@ export function EnquiryModal({
               <div className="pt-2">
                 <a
                   href={`https://wa.me/${clinicWhatsapp ? clinicWhatsapp.replace(/[^0-9]/g, "") : ""}?text=${encodeURIComponent(
-                    `*BiharMed Appointment Confirmation*\nClinic/Doctor: ${businessName}${doctorName ? ` (${doctorName})` : ""}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot}\nBooking ID: ${bookingId}`
+                    `*Dizcura Appointment Confirmation*\nClinic/Doctor: ${businessName}${doctorName ? ` (${doctorName})` : ""}\nPatient: ${customerName}\nPhone: ${customerPhone}\nDate: ${selectedDate}\nTime Slot: ${selectedSlot}\nBooking ID: ${bookingId}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
