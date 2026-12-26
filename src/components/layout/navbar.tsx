@@ -86,7 +86,10 @@ export function Navbar() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => signOut({ callbackUrl: "/" })}
+                onClick={async () => {
+                  await signOut({ redirect: false });
+                  window.location.href = "/";
+                }}
                 title="Sign out"
               >
                 <LogOut className="h-4 w-4" />
@@ -141,7 +144,13 @@ export function Navbar() {
                     <Button variant="teal" className="w-full">Doctor Dashboard</Button>
                   </Link>
                 )}
-                <Button variant="outline" onClick={() => signOut({ callbackUrl: "/" })}>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    await signOut({ redirect: false });
+                    window.location.href = "/";
+                  }}
+                >
                   Sign Out ({session.user.name})
                 </Button>
               </div>
