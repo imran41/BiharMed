@@ -102,7 +102,7 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-[#28328C] py-14 text-white sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <Badge variant="teal" className="mb-4 bg-[#14BEF0]/20 text-[#14BEF0] backdrop-blur">
+            <Badge variant="teal" className="mb-4 bg-[#14BEF0]/20 text-[#7DD3FC] backdrop-blur">
               <ShieldCheck className="h-3.5 w-3.5" />
               India&apos;s Local Healthcare Discovery Marketplace
             </Badge>
@@ -150,7 +150,7 @@ export default async function HomePage() {
               Discover specialists, clinics, hospitals, labs, and pharmacies across your city.
             </p>
           </div>
-          <Link href="/search" className="text-sm font-semibold text-[#14BEF0] hover:underline flex items-center gap-1">
+          <Link href="/search" className="text-sm font-semibold text-[#0369A1] hover:underline flex items-center gap-1">
             View all <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -188,8 +188,8 @@ export default async function HomePage() {
                 Verified clinics, hospitals, and diagnostic centres. Sponsored slots are clearly labeled.
               </p>
             </div>
-            <Link href="/search" className="text-sm font-semibold text-[#14BEF0] hover:underline">
-              See more
+            <Link href="/search" className="text-sm font-semibold text-[#0369A1] hover:underline">
+              Browse all doctors &amp; clinics
             </Link>
           </div>
 
@@ -286,7 +286,7 @@ export default async function HomePage() {
       <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:p-8">
           <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#14BEF0]">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#0369A1]">
               About Dizcura
             </span>
             <h2 className="mt-1 text-xl font-bold text-[#28328C]">

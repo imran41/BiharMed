@@ -89,6 +89,7 @@ export function ListingCard({ business }: { business: ListingCardBusiness }) {
           {/* Logo / Avatar */}
           <Link
             href={`/business/${business.slug}`}
+            aria-label={`View ${business.name}`}
             className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-blue-50 to-teal-50 text-blue-700"
           >
             {business.logoUrl ? (
@@ -139,7 +140,7 @@ export function ListingCard({ business }: { business: ListingCardBusiness }) {
                 {business.name}
               </Link>
 
-              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">
+              <div className="flex items-center gap-1.5 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-bold text-white">
                 <span>{business.averageRating > 0 ? business.averageRating.toFixed(1) : "New"}</span>
                 <Star className="h-3.5 w-3.5 fill-current" />
                 <span className="font-normal opacity-90">({business.totalReviews})</span>
@@ -193,7 +194,7 @@ export function ListingCard({ business }: { business: ListingCardBusiness }) {
               <a
                 href={`tel:${business.phone}`}
                 onClick={handleCallClick}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#14BEF0] px-3.5 text-xs font-semibold text-white hover:bg-[#0EA5D3] transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0284C7] px-3.5 text-xs font-semibold text-white hover:bg-[#0369A1] transition-colors"
               >
                 <Phone className="h-3.5 w-3.5" />
                 {showPhone ? business.phone : "Call Now"}

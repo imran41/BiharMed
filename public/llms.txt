@@ -1,0 +1,28 @@
+# Dizcura
+
+> Dizcura is a local healthcare discovery and appointment-slot booking directory covering all 38 districts of Bihar, India (Patna, Darbhanga, Muzaffarpur, Gaya, Bhagalpur, Purnia, and surrounding towns). Patients can find verified doctors, clinics, hospitals, diagnostic centres, pathology labs, pharmacies, Homeopathy (BHMS), and Unani (BUMS) practitioners and book free appointment slots.
+
+## Key Capabilities
+- Search healthcare providers by specialty, district, locality, PIN code, consultation fee, and GPS "Near Me" distance.
+- Book clinic appointment slots for free with instant booking confirmation and manage bookings under My Appointments.
+- Verified provider credentials, transparent Sponsored/Featured labels, and moderated experience reviews.
+- Bilingual (English and Hindi) DPDP Act 2023 readiness consent and self-service privacy controls.
+
+## Public Pages
+- [Home](https://dizcura.in/): Main healthcare search and featured providers directory.
+- [Search Directory](https://dizcura.in/search): Filter doctors, clinics, hospitals, labs, and pharmacies across Bihar.
+- [About Dizcura](https://dizcura.in/about): Platform mission, verification standards, and regional coverage.
+- [FAQ (English & Hindi)](https://dizcura.in/faq): Frequently asked questions for patients and healthcare providers.
+- [Listing Content Policy](https://dizcura.in/content-policy): Advertising and factual-profile guidelines for doctors and clinics.
+- [Privacy & Data Controls](https://dizcura.in/privacy-data): Manage consent, export personal data, or request account deletion.
+- [Privacy Policy](https://dizcura.in/privacy): Data collection, usage, and retention policy.
+- [Terms of Use](https://dizcura.in/terms): Platform terms for patients and providers.
+- [Medical Disclaimer](https://dizcura.in/medical-disclaimer): Directory role and emergency care notice (108 / 112).
+- [Grievance Redressal](https://dizcura.in/grievance-redressal): Designated Grievance Officer contact details.
+- [XML Sitemap](https://dizcura.in/sitemap.xml): Full index of public provider and category-city pages.
+
+## Contact
+- General Inquiries: info@dizcura.in
+- Patient Support: support@dizcura.in
+- Doctors & Clinics Onboarding: doctors@dizcura.in
+- Privacy & Grievance Officer: grievance@dizcura.in

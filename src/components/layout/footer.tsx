@@ -10,6 +10,8 @@ export function Footer() {
               <img
                 src="/biharmed-logo.png"
                 alt="Dizcura"
+                width={160}
+                height={102}
                 className="h-11 w-auto object-contain"
               />
             </Link>
