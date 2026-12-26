@@ -221,7 +221,7 @@ export function SearchBar({
           />
         </div>
 
-        <Button type="submit" size="lg" className="h-12 rounded-xl px-7 bg-[#0284C7] hover:bg-[#0369A1] text-white">
+        <Button type="submit" size="lg" className="h-12 rounded-xl px-7 bg-[#0369A1] hover:bg-[#075985] text-white">
           <Search className="h-4 w-4" />
           Search
         </Button>

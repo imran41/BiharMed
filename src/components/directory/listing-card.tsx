@@ -194,7 +194,7 @@ export function ListingCard({ business }: { business: ListingCardBusiness }) {
               <a
                 href={`tel:${business.phone}`}
                 onClick={handleCallClick}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0284C7] px-3.5 text-xs font-semibold text-white hover:bg-[#0369A1] transition-colors"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0369A1] px-3.5 text-xs font-semibold text-white hover:bg-[#075985] transition-colors"
               >
                 <Phone className="h-3.5 w-3.5" />
                 {showPhone ? business.phone : "Call Now"}

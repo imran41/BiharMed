@@ -137,7 +137,7 @@ export default function RootLayout({
           <PwaRegister />
           <Navbar />
           <LegalReacceptBanner />
-          <main id="main-content" className="flex-1">
+          <main id="main-content" className="flex-1 min-h-screen">
             {children}
           </main>
           <Footer />

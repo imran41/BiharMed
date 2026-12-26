@@ -53,8 +53,8 @@ export function Navbar() {
           {!session?.user ? (
             <>
               <Link href="/register?role=BUSINESS_OWNER">
-                <Button variant="outline" size="sm" className="border-[#14BEF0] text-[#28328C] hover:bg-[#F5F7FA]">
-                  <Building2 className="h-4 w-4 text-[#14BEF0]" />
+                <Button variant="outline" size="sm" className="border-[#0369A1] text-[#28328C] hover:bg-[#F5F7FA]">
+                  <Building2 className="h-4 w-4 text-[#0369A1]" />
                   Doctor Sign Up
                 </Button>
               </Link>
