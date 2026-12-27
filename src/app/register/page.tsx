@@ -43,6 +43,7 @@ function RegisterForm() {
 
   const [step, setStep] = useState<"FORM" | "OTP">("FORM");
   const [otp, setOtp] = useState("");
+  const [pendingToken, setPendingToken] = useState<string | null>(null);
   const [devOtp, setDevOtp] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -83,6 +84,7 @@ function RegisterForm() {
       if (!res.ok) {
         setError(data.error || "Registration failed");
       } else {
+        if (data.pendingToken) setPendingToken(data.pendingToken);
         if (data.emailSent === false && data.message) {
           setError(data.message);
         }
@@ -103,7 +105,11 @@ function RegisterForm() {
       const res = await fetch("/api/auth/verify-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp }),
+        body: JSON.stringify({
+          email,
+          otp,
+          ...(pendingToken ? { pendingToken } : {}),
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -420,11 +426,17 @@ function RegisterForm() {
                       const res = await fetch("/api/auth/resend-otp", {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ email }),
+                        body: JSON.stringify({
+                          email,
+                          ...(pendingToken ? { pendingToken } : {}),
+                        }),
                       });
                       const data = await res.json();
                       if (!res.ok) setError(data.error || "Failed to resend OTP");
-                      else setError("");
+                      else {
+                        if (data.pendingToken) setPendingToken(data.pendingToken);
+                        setError("");
+                      }
                     } catch {
                       setError("Network error while resending OTP.");
                     } finally {
@@ -433,6 +445,20 @@ function RegisterForm() {
                   }}
                 >
                   Resend OTP to Email
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full text-xs text-slate-500"
+                  disabled={loading}
+                  onClick={() => {
+                    setStep("FORM");
+                    setPendingToken(null);
+                    setOtp("");
+                    setError("");
+                  }}
+                >
+                  Cancel &amp; Edit Registration Details
                 </Button>
               </form>
             )}

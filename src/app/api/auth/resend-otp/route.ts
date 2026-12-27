@@ -4,9 +4,11 @@ import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { sendSignupOtpEmail } from "@/lib/notifications";
+import { hashOtp, sealPendingSignup, unsealPendingSignup } from "@/lib/pending-signup";
 
 const resendSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().optional(),
+  pendingToken: z.string().min(10).optional(),
 });
 
 export async function POST(req: Request) {
@@ -19,25 +21,66 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const parsed = resendSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Valid email is required" }, { status: 400 });
+    if (!parsed.success || (!parsed.data.pendingToken && !parsed.data.email)) {
+      return NextResponse.json({ error: "Pending signup session or email is required" }, { status: 400 });
     }
 
-    const email = parsed.data.email.toLowerCase().trim();
+    const otpCode = String(crypto.randomInt(100000, 999999));
+
+    if (parsed.data.pendingToken) {
+      const pending = unsealPendingSignup(parsed.data.pendingToken);
+      if (!pending) {
+        return NextResponse.json(
+          { error: "Signup session expired. Please submit the registration form again." },
+          { status: 400 }
+        );
+      }
+
+      const existing = await prisma.user.findUnique({
+        where: { email: pending.email },
+        select: { id: true },
+      });
+      if (existing) {
+        return NextResponse.json({ error: "Email ID already exists. Please sign in." }, { status: 409 });
+      }
+
+      const nextToken = sealPendingSignup({
+        ...pending,
+        otpHash: hashOtp(otpCode),
+        otpExpiresAt: Date.now() + 10 * 60 * 1000,
+      });
+
+      const emailSent = await sendSignupOtpEmail({
+        email: pending.email,
+        name: pending.name,
+        otp: otpCode,
+      });
+
+      if (!emailSent) {
+        return NextResponse.json(
+          { error: "Unable to send OTP email right now. Please check email settings." },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({
+        message: "A new 6-digit OTP has been sent to your email.",
+        pendingToken: nextToken,
+      });
+    }
+
+    const email = parsed.data.email!.toLowerCase().trim();
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
-      return NextResponse.json({ error: "Account not found" }, { status: 404 });
+      return NextResponse.json({ error: "Account not found. Please register again." }, { status: 404 });
     }
     if (user.emailVerified) {
       return NextResponse.json({ error: "Email is already verified. Please sign in." }, { status: 400 });
     }
 
-    const otpCode = String(crypto.randomInt(100000, 999999));
-    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
-
     await prisma.user.update({
       where: { id: user.id },
-      data: { otpCode, otpExpiresAt },
+      data: { otpCode, otpExpiresAt: new Date(Date.now() + 10 * 60 * 1000) },
     });
 
     const emailSent = await sendSignupOtpEmail({
