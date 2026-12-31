@@ -63,7 +63,15 @@ interface OwnerBusiness {
   location: { state?: string; area?: string; city: string; locality: string; pinCode: string };
   leadCredit: { balance: number } | null;
   services: { id: string; name: string; priceMin: number | null }[];
-  doctors: { id: string; name: string; specialization: string }[];
+  doctors: {
+    id: string;
+    name: string;
+    specialization: string;
+    qualification?: string;
+    experienceYears?: number;
+    registrationNumber?: string | null;
+    consultationFee?: number | null;
+  }[];
   branches: { id: string; branchName: string; address: string; phone: string }[];
   images: { id: string; url: string }[];
   hours?: ScheduleHourItem[];
@@ -624,14 +632,83 @@ export function OwnerDashboardClient({
                         </div>
                         <div>
                           <p className="font-semibold text-slate-700">Doctors ({b.doctors.length})</p>
+                          {b.doctors.length > 0 && (
+                            <ul className="mt-1 space-y-1">
+                              {b.doctors.map((d) => (
+                                <li key={d.id} className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
+                                  <span>
+                                    <strong className="text-slate-800">{d.name}</strong>
+                                    {d.qualification ? ` (${d.qualification})` : ""} • {d.experienceYears ?? 0} yrs exp.
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const name = window.prompt("Doctor Name:", d.name);
+                                      if (!name) return;
+                                      const spec = window.prompt("Specialization:", d.specialization);
+                                      if (!spec) return;
+                                      const qual = window.prompt(
+                                        "Qualification (e.g. MBBS, BDS, MD):",
+                                        d.qualification || "MBBS"
+                                      );
+                                      if (!qual) return;
+                                      const expStr = window.prompt(
+                                        "Experience (Years):",
+                                        String(d.experienceYears ?? 0)
+                                      );
+                                      if (expStr === null) return;
+                                      const regNo = window.prompt(
+                                        "Registration Number (optional):",
+                                        d.registrationNumber || ""
+                                      );
+                                      const feeStr = window.prompt(
+                                        "Consultation Fee (₹, optional):",
+                                        d.consultationFee != null ? String(d.consultationFee) : ""
+                                      );
+                                      handleQuickAction(
+                                        b.id,
+                                        {
+                                          action: "UPDATE_DOCTOR",
+                                          doctorId: d.id,
+                                          name,
+                                          specialization: spec,
+                                          qualification: qual,
+                                          experienceYears: Number(expStr || 0),
+                                          registrationNumber: regNo || "",
+                                          consultationFee: feeStr ? Number(feeStr) : null,
+                                        },
+                                        "Doctor updated!"
+                                      );
+                                    }}
+                                    className="text-blue-700 font-medium hover:underline cursor-pointer shrink-0"
+                                  >
+                                    Edit
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
                               const name = window.prompt("Doctor Name:");
                               const spec = window.prompt("Specialization:");
-                              const qual = window.prompt("Qualification (e.g. MBBS, MD):");
+                              const qual = window.prompt("Qualification (e.g. MBBS, BDS, MD):");
+                              const expStr = window.prompt("Experience (Years):", "0");
+                              const feeStr = window.prompt("Consultation Fee (₹, optional):", "");
                               if (name && spec && qual) {
-                                handleQuickAction(b.id, { action: "ADD_DOCTOR", name, specialization: spec, qualification: qual }, "Doctor added!");
+                                handleQuickAction(
+                                  b.id,
+                                  {
+                                    action: "ADD_DOCTOR",
+                                    name,
+                                    specialization: spec,
+                                    qualification: qual,
+                                    experienceYears: Number(expStr || 0),
+                                    consultationFee: feeStr ? Number(feeStr) : null,
+                                  },
+                                  "Doctor added!"
+                                );
                               }
                             }}
                             className="mt-1 text-blue-700 font-medium hover:underline cursor-pointer"
