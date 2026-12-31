@@ -13,7 +13,7 @@ const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export interface UploadResult {
   url: string;
-  provider: "cloudinary" | "local";
+  provider: "cloudinary" | "local" | "inline";
 }
 
 export async function uploadFileSecurely(
@@ -61,11 +61,16 @@ export async function uploadFileSecurely(
     return { url: data.secure_url, provider: "cloudinary" };
   }
 
-  // On Vercel, filesystem is read-only; require Cloudinary in production
+  // On Vercel without Cloudinary, store as a compact base64 Data URL (max 2MB)
   if (process.env.VERCEL) {
-    throw new Error(
-      "Cloudinary credentials (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) are required for file uploads on Vercel."
-    );
+    if (file.size > 2 * 1024 * 1024) {
+      throw new Error("File size exceeds 2MB limit for direct upload without Cloudinary.");
+    }
+    const base64 = buffer.toString("base64");
+    return {
+      url: `data:${file.type};base64,${base64}`,
+      provider: "inline",
+    };
   }
 
   // Secure local fallback for development
