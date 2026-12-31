@@ -304,6 +304,9 @@ export async function PATCH(
     where: { id },
     data: {
       ...(body.name ? { name: sanitizeText(body.name) } : {}),
+      ...(body.logoUrl !== undefined
+        ? { logoUrl: body.logoUrl ? sanitizeText(String(body.logoUrl)) : null }
+        : {}),
       ...(resolvedLocationId ? { locationId: resolvedLocationId } : {}),
       ...(body.description ? { description: sanitizeText(body.description) } : {}),
       ...(body.addressLine1 ? { addressLine1: sanitizeText(body.addressLine1) } : {}),
@@ -365,6 +368,11 @@ export async function PATCH(
               registrationNumber: doc.registrationNumber
                 ? sanitizeText(String(doc.registrationNumber))
                 : null,
+              photoUrl: doc.photoUrl !== undefined
+                ? doc.photoUrl
+                  ? sanitizeText(String(doc.photoUrl))
+                  : null
+                : existingDoc.photoUrl,
               consultationFee: parsedFee,
             },
           });
@@ -380,6 +388,7 @@ export async function PATCH(
             registrationNumber: doc.registrationNumber
               ? sanitizeText(String(doc.registrationNumber))
               : null,
+            photoUrl: doc.photoUrl ? sanitizeText(String(doc.photoUrl)) : null,
             consultationFee: parsedFee,
           },
         });

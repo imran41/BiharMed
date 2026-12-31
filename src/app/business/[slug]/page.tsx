@@ -408,10 +408,21 @@ export default async function BusinessProfilePage({
                 {business.doctors.map((doc) => (
                   <div key={doc.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="font-bold text-slate-900">{doc.name}</h3>
-                        <p className="text-xs font-medium text-teal-700">{doc.specialization}</p>
-                        <p className="mt-1 text-xs text-slate-600">{doc.qualification}</p>
+                      <div className="flex items-start gap-3">
+                        {doc.photoUrl && (
+                          <img
+                            src={doc.photoUrl}
+                            alt={doc.name}
+                            width={48}
+                            height={48}
+                            className="h-12 w-12 rounded-full border border-slate-200 object-cover shrink-0"
+                          />
+                        )}
+                        <div>
+                          <h3 className="font-bold text-slate-900">{doc.name}</h3>
+                          <p className="text-xs font-medium text-teal-700">{doc.specialization}</p>
+                          <p className="mt-1 text-xs text-slate-600">{doc.qualification}</p>
+                        </div>
                       </div>
                       {doc.isVerified && <Badge variant="success">Verified</Badge>}
                     </div>
